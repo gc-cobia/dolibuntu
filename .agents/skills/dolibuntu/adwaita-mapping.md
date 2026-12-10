@@ -20,7 +20,7 @@ How Dolibuntu replaces eldy's look with the look of GNOME applications (libadwai
 | Row hover (`--colorbacklinepairhover`) | boxed list row hover `color-mix(currentColor 3%)` (`widgets/_lists.scss:353-355`) | `#f9f9f9` | `#3a3a3d` |
 | Checked rows (`--colorbacklinepairchecked`) | `$view_selected_color` = `color-mix(accent_bg 25%)` (`_colors.scss:276`) | `#fad4c7` | `#613c31` |
 | Text, titles (`--colortext`, `--colortexttitle*`) | `window_fg_color` / `card_fg_color` `RGB(0 0 6 / 80%)` | `#333338` on the card, `#323237` on the window (resolved) | white |
-| Links (`--colortextlink`) | `$link_color` = `accent_color`, computed from `#E95420` | `#b71f00` (6.5:1 on white) | `#ff9a6a` (6.0:1 on the dark card) |
+| Links (`--colortextlink`) | `$link_color` = `accent_color`, computed from `#E95420`; visited `color-mix(accent_color 80%, fg)`; hover `HSL(from link h s*1.1 l*1.1)`, dark only | `#b71f00` (6.5:1 on white, 4.77:1 on checked rows) | `#ff9a6a` (6.0:1 on the dark card, 4.59:1 on checked rows), hover `#ffb28e` |
 | Entries (`--inputbackgroundcolor`, `--inputbordercolor`) | entry fill `color-mix(currentColor 10%)`, no border (`widgets/_entries.scss:4-10`) | `#ebebeb` | `#48484b` |
 | Disabled entries | `filter: Opacity(--disabled-opacity 50%)` | `#f5f5f5`, text `#939395` | `#3e3e41`, text `#9e9ea0` |
 | Statistics box borders (`--colorboxstatsborder`) | `$border_color` `color-mix(currentColor 15%)` | `#e0e0e1` | `#525255` |
@@ -46,11 +46,11 @@ User settings: every eldy variable above that has a `THEME_ELDY_*` setting keeps
 | Entries: inputs, selects, textareas, select2 | entry `widgets/_entries.scss:3-17` | fill `--inputbackgroundcolor`, border in the fill colour, radius 9px; in cards and forms min-height 34px and padding 0 9px; focus ring below. Only when `THEME_SHOW_BORDER_ON_INPUT` is on (Dolibarr 25 default), as before |
 | Focus ring | `focus-ring()` `_drawing.scss:12-25`, `$focus_border_color` `_colors.scss:307` | outline 2px `color-mix(accent_color 50%)`, offset -2px |
 | Check boxes, radios | `widgets/_checks.scss:52-55` | native controls with `accent-color` `#E95420` (libadwaita's check mark is an image asset, not reused) |
-| Placeholders | `.dimmed` `--dim-opacity` 55% | `color-mix(currentColor 55%)` |
+| Placeholders | `.dimmed` `--dim-opacity` 55% | `color-mix(currentColor 70%)`: 55% gives 3.1:1 / 4.1:1 on the entry fill; 70% is the smallest whole percentage giving 4.5:1 on the light fill (4.52:1; dark 5.45:1) |
 | Buttons (shape) | `widgets/_buttons.scss:17-60,69-72` | min-height 34px (24 + 2 × 5), padding 5px 17px, radius 9px, bold, no border, no upper case, transition 200ms |
 | Normal buttons: card actions `.butAction`, cancel | raised button: fill `color-mix(currentColor 10%)`, hover 15%, active 30% | grey buttons with the window text colour. When `THEME_ELDY_BTNACTION` or `THEME_ELDY_TEXTBTNACTION` is customised, `.butAction` keeps eldy's look (checked in the lab) |
-| Suggested action: form submit buttons (`input.button` except cancel) | `.suggested-action` `widgets/_buttons.scss:155-178,220-227` | `--butactionbg` (accent fill for white text) with white text; hover adds `color-mix(currentColor 10%)`, active `RGB(0 0 6 / 20%)` |
-| Destructive: `.butActionDelete`, `.buttonDelete`, `.butActionDanger` | `.destructive-action` `widgets/_buttons.scss:10-12,183-196` | text `destructive_color` (`#c30000` / `#ff938c`, computed), fill `color-mix(currentColor 15%)`, hover 20%, active 35% |
+| Suggested action: form submit buttons (`input.button` except cancel) | `.suggested-action` `widgets/_buttons.scss:155-178,220-227` | `--butactionbg` (accent fill for white text) with white text; hover `RGB(0 0 6 / 10%)` over it (libadwaita lightens with `color-mix(currentColor 10%)`: 3.9:1 / 4.2:1), active `RGB(0 0 6 / 20%)`; white text 5.4:1 or more when hovered or pressed |
+| Destructive: `.butActionDelete`, `.buttonDelete`, `.butActionDanger` | `.destructive-action` `widgets/_buttons.scss:10-12,183-196`; `destructive_bg_color` / `destructive_fg_color` `_colors.scss:12-13,83` | libadwaita's tinted style (red text on `color-mix(currentColor 15/20/35%)`) gives 3.0 to 4.8:1: drawn as an opaque button in the destructive pair, `$red_3` `#e01b24` / `$red_4` `#c01c28` with white text, hover and active as the suggested action; white text 4.83:1 or more |
 | Refused action `.butActionRefused` | disabled button `filter: Opacity(50%)` | normal button at 50% opacity |
 | Title buttons (view modes, new), pagination | flat buttons | radius 9px, hover 7%, selected 10% of the text colour (eldy colours them with the link colour) |
 | Popovers: top-menu dropdowns, user/bookmark menus, select2 lists, jQuery UI menus | `popover` `widgets/_popovers.scss:10-20`, `modelbutton` `widgets/_menus.scss:134-144` | popover background, radius 15px, popover shadow, padding 8px (select2, jQuery UI); items radius 9px, hover/selected 10% |
@@ -80,10 +80,12 @@ The colour picks for statuses without a libadwaita meaning (2, 6, 9, 11, the gre
 
 ## Deviations from libadwaita and points to review
 
-1. **Contrast below 4.5:1 that comes from libadwaita's own values**, kept as is so far:
-   - suggested-action hover (white 10% over the accent fill): white text at 3.94:1 light, 4.15:1 dark;
-   - destructive buttons: 4.77:1 light (hover 4.31, active 3.16), 4.41:1 dark (hover 3.98, active 3.0);
-   - placeholders (`--dim-opacity` 55%): 3.13:1 light, 4.06:1 dark.
+1. **Contrast: every text Dolibuntu sets is at least 4.5:1**, in all states. Four libadwaita values fell below and were changed (decided by the user):
+   - suggested-action hover: darkened with `RGB(0 0 6 / 10%)` instead of lightened (libadwaita: 3.94:1 light, 4.15:1 dark);
+   - destructive buttons: opaque red with white text instead of red text on a red tint (libadwaita: 3.0 to 4.8:1);
+   - placeholders: 70% of the text colour instead of 55% (libadwaita: 3.13:1 light, 4.06:1 dark);
+   - link hover: libadwaita's lighter hover colour in the dark variant only (light: `#c92200`, 4.12:1 on checked rows; hovered links keep the link colour).
+   Disabled controls (refused actions, disabled entries, 50% opacity) are left to libadwaita: WCAG does not require contrast for inactive controls.
 2. **Card actions are normal buttons, form submit buttons are the suggested action.** GNOME applications show one suggested action at most; eldy colours every card action.
 3. **Links are not underlined** (libadwaita underlines them): Dolibarr's lists and cards are full of links.
 4. **Column titles keep the full text colour** (libadwaita: 40% of it, 2.5:1).

@@ -29,7 +29,7 @@ Dolibuntu a une variante sombre, réglée pour tout le monde dans **Accueil > Co
 
 ## Couleurs et police
 
-- Les boutons suivent les applications GNOME : les boutons d'une fiche (Modifier, Cloner…) sont gris, les boutons de suppression sont teintés de rouge, et seul le bouton qui envoie un formulaire (Enregistrer, Créer…) est orange.
+- Les boutons suivent les applications GNOME : les boutons d'une fiche (Modifier, Cloner…) sont gris, les boutons de suppression sont rouges, et seul le bouton qui envoie un formulaire (Enregistrer, Créer…) est orange.
 - Les couleurs personnalisées sur la page **Thème et couleurs** (menu du haut, menu de gauche, lignes de titre, lignes, texte, liens, boutons d'action), pour tout le monde ou comme valeurs personnelles d'un utilisateur, l'emportent sur celles de Dolibuntu. Quand la couleur des boutons d'action est personnalisée, les boutons d'une fiche prennent cette couleur, comme avec eldy. Sans personnalisation, les champs de couleur de cette page affichent les couleurs de Dolibuntu.
 - La police est Ubuntu Sans quand elle est installée sur l'ordinateur de l'utilisateur ; sinon, les polices habituelles de Dolibarr sont utilisées. Dolibuntu ne fournit aucun fichier de police. Une police définie par l'administrateur dans le réglage `THEME_FONT_FAMILY` de Dolibarr l'emporte.
 

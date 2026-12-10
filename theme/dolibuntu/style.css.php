@@ -255,8 +255,8 @@ $dolibuntuTokens = array(
 	'accent-bg' => array('#d6421d', '#d13c1c'),
 	// accent_color (text, links, focus): oklab(from #E95420 min(l, 0.5) / max(l, 0.85) a b), _colors.scss:25,88 (computed)
 	'accent-color' => array('#b71f00', '#ff9a6a'),
-	// destructive_color = oklab(from destructive_bg_color $red_3 / $red_4 ...), _colors.scss:12,26,83,89 (computed)
-	'destructive-color' => array('#c30000', '#ff938c'),
+	// Destructive buttons: destructive_bg_color $red_3 / $red_4 with destructive_fg_color white, _colors.scss:12-13,83 (4.83:1 / 6.11:1)
+	'destructive-bg' => array('#e01b24', '#c01c28'),
 	// Standalone text colours from success_bg_color $green_4 / $green_5, warning_bg_color $yellow_5 / #cd9309,
 	// error_bg_color $red_3 / $red_4, _colors.scss:16-29,84-93 (computed; 5.1:1 or more on the window and the card)
 	'text-success' => array('#007c3d', '#78e9ab'),
@@ -428,10 +428,16 @@ if ($dolibuntuDarkMedia !== '') {
 
 /* --- Links: $link_color = accent_color (the --colortextlink variable), hover HSL(from link h s*1.1 l*1.1), visited
    color-mix(accent_color 80%, view_fg_color), widgets/_links.scss:1-18, _colors.scss:265-266. Dolibarr's links stay
-   without underline (eldy): dense lists and cards would be hard to read with every link underlined. --- */
+   without underline (eldy): dense lists and cards would be hard to read with every link underlined. The hover colour is
+   used in the dark variant only: in the light one it is lighter than the link (#c92200, 4.1:1 on checked rows), so
+   hovered links keep the link colour, as libadwaita's :active state. --- */
 <?php if (!$dolibuntuLinkCustomised) { ?>
 a:visited { color: color-mix(in srgb, var(--dolibuntu-accent-color) 80%, var(--dolibuntu-fg)); }
-a:link:hover { color: hsl(from var(--colortextlink) h calc(s * 1.1) calc(l * 1.1)); }
+<?php if ($dolibuntuDarkMedia !== '') { ?>
+<?php print $dolibuntuDarkMedia; ?> {
+	a:link:hover { color: hsl(from var(--colortextlink) h calc(s * 1.1) calc(l * 1.1)); }
+}
+<?php } ?>
 <?php } ?>
 
 /* --- Focus ring: focus-ring() mixin, outline 2px $focus_border_color = color-mix(accent_color 50%), offset -2px
@@ -616,12 +622,14 @@ div.titre, .titre.inline-block {
 	font-weight: 700;
 }
 
-/* --- Placeholders: .dimmed (opacity --dim-opacity 55%), widgets/_entries.scss:20-22, widgets/_labels.scss:13-15 --- */
+/* --- Placeholders: .dimmed (opacity --dim-opacity), widgets/_entries.scss:20-22, widgets/_labels.scss:13-15.
+   libadwaita's 55% gives 3.1:1 (light) / 4.1:1 (dark) on the entry fill: 70% of the text colour instead, the smallest
+   whole percentage that gives 4.5:1 on the light entry fill #ebebeb (4.52:1; dark: 5.45:1 on #48484b). --- */
 .placeholder, select.placeholder, ::placeholder {
-	color: color-mix(in srgb, currentColor 55%, transparent);
+	color: color-mix(in srgb, currentColor 70%, transparent);
 }
 ::-webkit-input-placeholder {	/* separate rule: a browser that does not know this selector drops the whole rule */
-	color: color-mix(in srgb, currentColor 55%, transparent);
+	color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 /* --- Entries (inputs, selects, text areas, select2): libadwaita entry, widgets/_entries.scss:3-17: min-height 34px,
@@ -758,8 +766,10 @@ input:disabled, select:disabled, textarea:disabled {
 .button.button-cancel:not(.buttongen):active, .buttonCancel:not(.bordertransp):not(.buttonpayment):active {
 	background: color-mix(in srgb, currentColor 30%, transparent) !important;
 }
-/* Suggested action (submit buttons): accent_bg_color (--butactionbg) with accent_fg_color, hover background-image
-   color-mix(currentColor 10%), active RGB(0 0 6 / 20%), widgets/_buttons.scss:155-178,220-227 */
+/* Suggested action (submit buttons): accent_bg_color (--butactionbg) with accent_fg_color, active RGB(0 0 6 / 20%),
+   widgets/_buttons.scss:155-178,220-227. libadwaita's hover lightens the fill (color-mix(currentColor 10%): white text
+   at 3.9:1 / 4.2:1): it darkens it instead, with the colour of the active state at the strength of the hover,
+   RGB(0 0 6 / 10%) (white text 5.4:1 / 5.7:1). */
 .button:not(.bordertransp):not(.buttonpayment):not(.button-cancel):not(.buttonDelete):not(.buttongen),
 #mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel),
 #mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel) {
@@ -769,26 +779,29 @@ input:disabled, select:disabled, textarea:disabled {
 .button:not(.bordertransp):not(.buttonpayment):not(.button-cancel):not(.buttonDelete):not(.buttongen):hover,
 #mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):hover,
 #mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel):hover {
-	background: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent)), var(--butactionbg) !important;
+	background: linear-gradient(rgb(0 0 6 / 10%), rgb(0 0 6 / 10%)), var(--butactionbg) !important;
 }
 .button:not(.bordertransp):not(.buttonpayment):not(.button-cancel):not(.buttonDelete):not(.buttongen):active,
 #mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):active,
 #mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel):active {
 	background: linear-gradient(rgb(0 0 6 / 20%), rgb(0 0 6 / 20%)), var(--butactionbg) !important;
 }
-/* Destructive action (delete buttons): text destructive_color, fill color-mix(currentColor 15%), hover 20%, active 35%,
-   widgets/_buttons.scss:10-12,183-196 */
+/* Destructive action (delete buttons). libadwaita's .destructive-action (red text destructive_color on
+   color-mix(currentColor 15%), hover 20%, active 35%, widgets/_buttons.scss:10-12,183-196) gives 3.0 to 4.8:1: drawn
+   instead as an opaque button in libadwaita's destructive pair, destructive_bg_color with destructive_fg_color white,
+   _colors.scss:12-13,83, with the states of the suggested action above (hover RGB(0 0 6 / 10%), active 20%):
+   white text 4.83:1 or more in every state. */
 .butActionDelete.butActionDelete, .butActionDelete:link, .butActionDelete:visited,
 .buttonDelete:not(.bordertransp):not(.buttonpayment), .butActionDanger, .butActionDanger:link, .butActionDanger:visited, .buttonDanger {
-	background: color-mix(in srgb, currentColor 15%, transparent) !important;
-	color: var(--dolibuntu-destructive-color) !important;
+	background: var(--dolibuntu-destructive-bg) !important;
+	color: #ffffff !important;
 }
 .butActionDelete.butActionDelete:hover, .buttonDelete:hover:not(.nohover), .butActionDanger.butActionDanger:hover {
-	background: color-mix(in srgb, currentColor 20%, transparent) !important;
+	background: linear-gradient(rgb(0 0 6 / 10%), rgb(0 0 6 / 10%)), var(--dolibuntu-destructive-bg) !important;
 	box-shadow: none;
 }
 .butActionDelete.butActionDelete:active, .buttonDelete:active, .butActionDanger.butActionDanger:active {
-	background: color-mix(in srgb, currentColor 35%, transparent) !important;
+	background: linear-gradient(rgb(0 0 6 / 20%), rgb(0 0 6 / 20%)), var(--dolibuntu-destructive-bg) !important;
 }
 /* Refused action: disabled button, filter Opacity(--disabled-opacity 50%), widgets/_buttons.scss:58-59 */
 .butActionRefused.butActionRefused, .butActionNewRefused {

@@ -29,7 +29,7 @@ Dolibuntu has a dark variant, set for everybody in **Home > Setup > Display > Sk
 
 ## Colours and font
 
-- Buttons follow GNOME applications: the buttons of a card (Modify, Clone…) are grey, delete buttons are tinted red, and only the button that submits a form (Save, Create…) is orange.
+- Buttons follow GNOME applications: the buttons of a card (Modify, Clone…) are grey, delete buttons are red, and only the button that submits a form (Save, Create…) is orange.
 - Colours customised on the **Skin and colors** page (top menu, left menu, title lines, lines, text, links, action buttons), for everybody or as a user's personal values, take precedence over Dolibuntu's colours. When the action button colour is customised, the buttons of a card take that colour, as with eldy. Without customisation, the colour fields of that page show Dolibuntu's colours.
 - The font is Ubuntu Sans when it is installed on the user's computer; otherwise Dolibarr's usual fonts are used. Dolibuntu does not ship any font file. A font set by the administrator in Dolibarr's `THEME_FONT_FAMILY` setting takes precedence.
 
