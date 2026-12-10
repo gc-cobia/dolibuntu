@@ -51,6 +51,8 @@ if (defined('THEME_ONLY_CONSTANT')) {	// eldy stopped after its theme_vars, befo
  * @var string $fontlist
  * @var string $colorbacklinepairhover
  * @var string $colorbacklinepairchecked
+ * @var int $disableimages
+ * @var int $nbtopmenuentries
  */
 
 // Font: Ubuntu's desktop UI font (ubuntu-settings: font-name "Ubuntu Sans 11") first, then eldy's own list. Used only
@@ -460,12 +462,53 @@ input[type="checkbox"], input[type="radio"] {
 	accent-color: var(--dolibuntu-accent);
 }
 
-/* --- Header bar (top menu): bottom line inset 0 -1px headerbar_shade_color, widgets/_header-bar.scss:5-7 (eldy's
-   height is kept: it is used for the sticky offsets) --- */
+/* --- Header bar (top menu): bottom line inset 0 -1px headerbar_shade_color, widgets/_header-bar.scss:5-7 --- */
 #id-top {
 	border-bottom: none;
 	box-shadow: inset 0 -1px var(--dolibuntu-headerbar-shade);
 }
+<?php if (!$disableimages) { ?>
+/* Height: min-height 47px, padding 6px 7px 7px, so a 34px button, widgets/_header-bar.scss:2,20-22 (eldy: 52px). An entry
+   (picto line 17px, moved down 2px by eldy, + label line 15px) fits in the 34px button. With the text-only top menu
+   (THEME_TOPMENU_DISABLE_IMAGE), eldy's 34px bar is kept. The offsets eldy computes from its height ($heighttopmenu)
+   follow, with eldy's same conditions. */
+div.tmenucenter {
+	box-sizing: border-box;
+	height: 47px;
+	padding-top: 6px;
+}
+div.tmenuleft {
+	height: 47px;
+}
+a.tmenuimage, div.mainmenu, div.mainmenu span.fas {
+	height: 17px;
+	line-height: 17px;
+}
+div.login_block_tools, div.login_block_user {	/* eldy: 51px and 50px, centred in its bar */
+	height: 47px;
+	line-height: 47px;
+}
+<?php if (getDolGlobalString('THEME_STICKY_TOPMENU') != 'disabled') { ?>
+.liste_titre.sticky {
+	top: 47px;
+}
+.side-nav {
+	top: 47px;
+	height: calc(100vh - 47px);
+}
+<?php } ?>
+@media only screen and (min-width: <?php echo(getDolGlobalInt('THEME_ELDY_WITDHOFFSET_FOR_REDUC3', (int) round($nbtopmenuentries * 47, 0) + 130) + 1); ?>px)	/* eldy's "no reduction 3" */
+{
+	#id-right {
+		height: calc(100vh - 47px);
+	}
+}
+<?php if (getDolGlobalString('MAIN_JQUERY_JNOTIFY_UNDER_MENU')) { ?>
+.jnotify-container {
+	top: 49px;	/* eldy: bar height - 2 + 4 */
+}
+<?php } ?>
+<?php } ?>
 <?php if ($dolibuntuDarkMedia !== '') { ?>
 <?php print $dolibuntuDarkMedia; ?> {
 	.side-nav-vert { border-bottom: none; }	/* eldy's #888 line in dark mode, replaced by the header bar line */
@@ -499,8 +542,9 @@ li.tmenusel:hover::after {
 }
 
 /* --- Sidebar (left menu): end border inset 1px sidebar_border_color, widgets/_sidebars.scss:21-29; rows of the
-   navigation sidebar: radius $menu_radius 9px, margin 0 $menu_margin (6px) 2px, hover $hover_color, widgets/_sidebars.scss:126-127,189-194
-   (the bottom margin and the 36px row height are left to eldy: Dolibarr's menu entries are denser) --- */
+   navigation sidebar: min-height 36px, radius $menu_radius 9px, margin 0 $menu_margin (6px) 2px, hover $hover_color,
+   widgets/_sidebars.scss:126-127,189-194, _common.scss:11 (eldy: 29px rows, 4px above a block title, 1px below it).
+   The line of text is centred in the 36px row. --- */
 .side-nav {
 	border: none;
 	box-shadow: inset -1px 0 var(--dolibuntu-sidebar-border);
@@ -513,8 +557,11 @@ div.blockvmenupair, div.blockvmenuimpair, div.blockvmenubookmarks, div.blockvmen
 	background: transparent;
 }
 .vmenu div.menu_titre, .vmenu div.menu_contenu {
-	margin-left: 6px;
-	margin-right: 6px;
+	box-sizing: border-box;
+	min-height: 36px;
+	padding-top: max(0px, calc((36px - 1lh) / 2));
+	padding-bottom: max(0px, calc((36px - 1lh) / 2));
+	margin: 0 6px 2px;
 	border-radius: 9px;
 	transition: background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
@@ -621,6 +668,11 @@ fieldset {
 div.titre, .titre.inline-block {
 	font-weight: 700;
 }
+/* eldy: 1.1em (its small titles, div.titre.small, keep 1em); the second and third selectors outrank eldy's rule that
+   sizes every div of the first title table */
+div.titre:not(.small), div.fiche > table.table-fiche-title:first-of-type div.titre:not(.small), div.fiche > form > table.table-fiche-title:first-of-type div.titre:not(.small) {
+	font-size: 118%;
+}
 
 /* --- Placeholders: .dimmed (opacity --dim-opacity), widgets/_entries.scss:20-22, widgets/_labels.scss:13-15.
    libadwaita's 55% gives 3.1:1 (light) / 4.1:1 (dark) on the entry fill: 70% of the text colour instead, the smallest
@@ -634,7 +686,7 @@ div.titre, .titre.inline-block {
 
 /* --- Entries (inputs, selects, text areas, select2): libadwaita entry, widgets/_entries.scss:3-17: min-height 34px,
    padding 0 9px, radius $button_radius 9px, fill color-mix(currentColor 10%) (--inputbackgroundcolor), no border;
-   focus = the ring above. List filters (dense rows) keep eldy's height. Only with the setting "border on input fields"
+   focus = the ring above. The same in list filter rows and select2 combos. Only with the setting "border on input fields"
    (THEME_SHOW_BORDER_ON_INPUT, on by default since Dolibarr 25): when it is off, eldy's underlined fields stay. --- */
 <?php if (getDolGlobalString('THEME_SHOW_BORDER_ON_INPUT')) { ?>
 input:where(:not([type="checkbox"]):not([type="radio"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not(.button)),
@@ -657,6 +709,27 @@ div.fiche > form > table.border select {
 	border-color: var(--inputbordercolor) !important;
 	border-radius: 9px;
 	background-color: var(--inputbackgroundcolor);
+}
+.liste_titre input:not(#search_component_params_input):not(.select2-search__field):not(.value-input):not(#dateone):where(:not([type="checkbox"]):not([type="radio"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not(.button)),
+.liste_titre select {
+	min-height: 34px;	/* eldy: 28px */
+	padding-left: 9px;
+	padding-right: 9px;
+	box-sizing: border-box;
+}
+/* select2 combos: the same 34px entry (eldy and select2: 28px; select2's text line 28px, arrow 26px, select2.css:14,135-149) */
+.select2-container .select2-selection--single {
+	height: 34px;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+	line-height: 32px;	/* 34px less the 1px borders */
+	padding-left: 9px;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+	height: 32px;
+}
+.select2-container .select2-selection--multiple {
+	min-height: 34px !important;	/* eldy: 2em !important */
 }
 /* eldy's focus rule (border-bottom #666, square bottom corners) has an id in its :not(): :is(*, #d#d) outranks it */
 input:not(.button):not([type="submit"]):not([type="button"]):focus:is(*, #dolibuntu#dolibuntu), select:focus:is(*, #dolibuntu#dolibuntu), textarea:focus:is(*, #dolibuntu#dolibuntu),
