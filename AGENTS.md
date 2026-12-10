@@ -1,6 +1,6 @@
 # Dolibuntu – Agent Instructions
 
-Dolibarr theme inspired by Ubuntu's GNOME look (Yaru), shipped as a Dolibarr module named `dolibuntu` (Dolibarr 24–25, PHP 8.2+).
+Dolibarr theme inspired by Ubuntu's GNOME look (Yaru), shipped as a Dolibarr module named `dolibuntu` (Dolibarr 25+, PHP 8.2+).
 
 - **Read first and follow:** [`.agents/rules/dolibuntu.md`](.agents/rules/dolibuntu.md) (architecture, design sources, security, licences, translations, packaging). It overrides generic Dolibarr skills (`skill-doli-*`).
 - **Local references** (Dolibarr core and its `eldy`/`md` themes, Yaru sources): see [`.agents/skills/dolibuntu/SKILL.md`](.agents/skills/dolibuntu/SKILL.md), and the fact sheet [`.agents/skills/dolibuntu/references.md`](.agents/skills/dolibuntu/references.md) (how Dolibarr loads a module theme, anatomy of eldy, Yaru design tokens, licences). If `dev/dolibarr/` or `dev/yaru/` are missing, run `python3 dev/setup/sync-refs.py --if-older-than 7d` and consult them before searching the web.

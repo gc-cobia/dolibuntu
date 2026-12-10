@@ -17,7 +17,7 @@ description: >-
 
 Local development references live under `dev/` at the repository root (gitignored and excluded from release zips by `dev/packager.sh`):
 
-- `dev/dolibarr/` — Latest stable non-dev Dolibarr release from GitHub, including its themes `htdocs/theme/eldy/` and `htdocs/theme/md/` (also exposes official Dolibarr skills via `.agents/skills.json`).
+- `dev/dolibarr/` — Dolibarr sources from GitHub: the latest stable release if it is 25 or later, otherwise the latest commit of the `develop` branch (until 25.0.0 is released; `.sync-meta.json` gives the commit). Including its themes `htdocs/theme/eldy/` and `htdocs/theme/md/` (also exposes official Dolibarr skills via `.agents/skills.json`).
 - `dev/yaru/` — Latest release tag of `ubuntu/yaru` (the Ubuntu GNOME theme), same layout as the upstream repository.
 
 [`references.md`](references.md) is the fact sheet built from these sources: how Dolibarr loads a module theme, anatomy of eldy/md, implementation options, Yaru design tokens, fonts, licences and trademark. Read it before working on the theme; check a fact in the sources when it matters, and fix the sheet when it is wrong or outdated.
@@ -36,7 +36,7 @@ python3 dev/setup/sync-refs.py --if-older-than 7d
 Manual / targeted options:
 - Check and update immediately regardless of age: `python3 dev/setup/sync-refs.py`
 - Sync only one target: `python3 dev/setup/sync-refs.py --only dolibarr` or `--only yaru`.
-- Pin a Dolibarr tag: `python3 dev/setup/sync-refs.py --only dolibarr --dolibarr-version 24.0.4`.
+- Pin a Dolibarr tag or branch: `python3 dev/setup/sync-refs.py --only dolibarr --dolibarr-version 25.0.1` (or `develop`). Line numbers in `references.md` refer to the copy named at its top: check them again after a new sync.
 - Pin a Yaru tag: `python3 dev/setup/sync-refs.py --only yaru --yaru-version 26.10.3`. Yaru publishes no GitHub releases: the script takes the highest purely numeric tag, which may belong to the Ubuntu series still in development.
 - Force re-download: add `--force`.
 
@@ -92,7 +92,7 @@ dev/lab/down.sh             # stop, from any environment (data is kept in dev/la
 - **Dolibuntu is a copy, not a link**: when `core/modules/modDolibuntu.class.php` exists, `up.sh` copies the working tree into `dev/lab/var/dolibarr/htdocs/custom/dolibuntu/` (same exclusions as `dev/packager.sh`), enables the module and sets `MAIN_THEME=dolibuntu` when `theme/dolibuntu/style.css.php` exists. **Re-run `dev/lab/up.sh` after every code change** before testing; it only recopies the module, reapplies the theme and restarts what is stopped. Never edit files under `dev/lab/var/`: they are overwritten and are not the source.
 - While the module does not exist, the lab is a plain Dolibarr with eldy, and Dolibarr redirects its home page to the setup page (no non-default module enabled).
 - **Theme switch**: `up.sh --theme NOM` sets the global theme (`MAIN_THEME`); a later plain `up.sh` puts the default back. The name must exist in `htdocs/theme/` or `custom/dolibuntu/theme/`. A theme chosen in a user's own profile wins over `MAIN_THEME`: the lab sets none.
-- Dolibarr is copied once, at install. To test a newer mirror after `sync-refs.py`, use `up.sh --reset`.
+- Dolibarr is copied once, at install. To test a newer mirror after `sync-refs.py` (e.g. a new `develop` commit, or 25.0.0 once released), use `up.sh --reset`.
 - `up.sh` is idempotent: each step is skipped when already done, so it is always safe to run.
 - Logs in `dev/lab/var/log/`: `php-error.log` (PHP errors and warnings of web requests, absent or empty when all is well: check it after testing a page), `php-server.log` (requests), `mariadb.log`, `dolibarr-install.log`, `configure.log`, `watch.log`.
 - Database: `dev/tools/mariadb/bin/mariadb --no-defaults -h127.0.0.1 -P33307 -udolibarr -p"$(cat dev/lab/var/db-password)" dolibarr` (tables prefixed `llx_`; user settings such as a personal theme are in `llx_user_param`).

@@ -5,7 +5,10 @@
       "exclude": [
         "skill-doli-github",
         "skill-doli-upmerge",
-        "skill-doli-website-edit"
+        "skill-doli-website-edit",
+        "skill-doli-process-issues",
+        "skill-doli-process-mails-vuln",
+        "skill-doli-process-pr"
       ]
     }
   ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize local development references (latest stable Dolibarr, latest Yaru release)."""
+"""Synchronize local development references (Dolibarr 25+, latest Yaru release)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,11 @@ import urllib.request
 DOLIBARR_REPO = "Dolibarr/dolibarr"
 YARU_REPO = "ubuntu/yaru"
 STABLE_TAG_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+# Version minimale de Dolibarr visée par Dolibuntu : la 25 est la première à résoudre theme_vars.inc.php dans les thèmes
+# fournis par un module (dol_getThemeFilePath(), PR Dolibarr #40130). Tant qu'aucune release stable de cette version
+# majeure n'existe, la référence suit la branche de développement DOLIBARR_DEV_BRANCH.
+MIN_DOLIBARR_MAJOR = 25
+DOLIBARR_DEV_BRANCH = "develop"
 # Yaru ne publie pas de releases GitHub, seulement des tags. Ses versions publiées sont les tags purement
 # numériques X.Y.Z (parfois X.Y.Z.N pour un correctif, ex. 22.04.3.1), où X.Y est la version d'Ubuntu visée.
 # Sont écartés les tags d'empaquetage Debian/Ubuntu (« 26.10.3ubuntu », « 25.10.3-0ubuntu1 »,
@@ -271,20 +276,44 @@ def sync_dolibarr(
 ) -> None:
     target_dir = dev_dir / "dolibarr"
     meta = read_meta(target_dir)
-    if max_age is not None and not force and (version_arg == "latest" or meta.get("version") == version_arg):
+    # « ref » : ce qui a été demandé (tag X.Y.Z ou branche) ; « version » : ce qui a été téléchargé (tag, ou
+    # branche@commit). Les métadonnées écrites avant l'ajout de « ref » n'ont que « version », égale au tag.
+    local_ref = meta.get("ref", meta.get("version"))
+    local_tag = STABLE_TAG_RE.match(str(local_ref or ""))
+    # Avec « latest », une copie antérieure à MIN_DOLIBARR_MAJOR n'est jamais considérée comme à jour
+    latest_ok = local_ref == DOLIBARR_DEV_BRANCH or (local_tag is not None and int(local_tag.group(1)) >= MIN_DOLIBARR_MAJOR)
+    if max_age is not None and not force and ((version_arg == "latest" and latest_ok) or local_ref == version_arg):
         age = freshness_age(meta, target_dir / ".agents" / "skills")
         if age is not None and age < max_age:
             print(f"[dolibarr] Fresh ({meta.get('version', '?')}, age {format_age(age)}), skipping")
             return
 
-    tag = resolve_latest_dolibarr_version() if version_arg == "latest" else version_arg
+    ref = version_arg
+    if version_arg == "latest":
+        ref = resolve_latest_dolibarr_version()
+        if int(ref.split(".")[0]) < MIN_DOLIBARR_MAJOR:
+            print(
+                f"[dolibarr] Latest stable release is {ref}, older than {MIN_DOLIBARR_MAJOR}: "
+                f"using branch {DOLIBARR_DEV_BRANCH} until {MIN_DOLIBARR_MAJOR}.0.0 is released"
+            )
+            ref = DOLIBARR_DEV_BRANCH
+
+    if STABLE_TAG_RE.match(ref):
+        tag = ref
+        tarball_ref = f"refs/tags/{tag}"
+    else:
+        # Branche : on télécharge un commit précis, pour savoir ensuite si la copie locale est à jour
+        commit = fetch_json(f"https://api.github.com/repos/{DOLIBARR_REPO}/commits/{ref}")["sha"]
+        tag = f"{ref}@{commit}"
+        tarball_ref = commit
+
     if not force and meta.get("version") == tag and (target_dir / ".agents" / "skills").is_dir():
         meta["checked_at_utc"] = utc_now()
         write_meta(target_dir, meta)
         print(f"[dolibarr] Already up to date ({tag})")
         return
 
-    tarball_url = f"https://codeload.github.com/{DOLIBARR_REPO}/tar.gz/refs/tags/{tag}"
+    tarball_url = f"https://codeload.github.com/{DOLIBARR_REPO}/tar.gz/{tarball_ref}"
     print(f"[dolibarr] Downloading {tag} from {tarball_url}...")
     tar_fd, tar_path_str = tempfile.mkstemp(prefix=".tmp-dolibarr-", suffix=".tar.gz", dir=dev_dir)
     os.close(tar_fd)
@@ -302,6 +331,7 @@ def sync_dolibarr(
             target_dir,
             {
                 "repo": DOLIBARR_REPO,
+                "ref": ref,
                 "version": tag,
                 "tarball_url": tarball_url,
                 "synced_at_utc": now,
@@ -399,7 +429,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--dolibarr-version",
         default="latest",
-        help="Dolibarr tag to fetch (default: 'latest' stable X.Y.Z release)",
+        help=(
+            "Dolibarr tag (X.Y.Z) or branch to fetch (default: 'latest' stable X.Y.Z release, "
+            f"or branch {DOLIBARR_DEV_BRANCH} while no {MIN_DOLIBARR_MAJOR}.x release exists)"
+        ),
     )
     parser.add_argument(
         "--yaru-version",

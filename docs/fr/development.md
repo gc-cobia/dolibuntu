@@ -1,6 +1,6 @@
 # Environnement de développement
 
-[English](../development.md)
+[Documentation](index.md) · [English](../development.md)
 
 Le dépôt fournit son propre outillage de développement dans `dev/` : ni PHP système, ni base de données, ni Node, ni conteneur ne sont nécessaires, et rien n'est installé sur le système. Tout cet outillage est exclu du zip de version. Prérequis : Linux, `bash`, `python3` et `curl`. Le lab de test demande en plus une machine x86_64, car MariaDB ne publie pas d'archive Linux ARM64. Le navigateur headless s'appuie aussi sur des bibliothèques du système (voir [Navigateur headless](#navigateur-headless)).
 
@@ -11,17 +11,19 @@ Depuis la racine du dépôt :
 ```bash
 dev/setup/fetch-php.sh              # PHP CLI statique dans dev/php/
 dev/setup/fetch-tools.sh            # PHPStan, PHPUnit, Biome, MariaDB et le navigateur headless dans dev/tools/ (SHA256 vérifié)
-python3 dev/setup/sync-refs.py      # références locales : dernière version stable de Dolibarr et dernière version de Yaru
+python3 dev/setup/sync-refs.py      # références locales : Dolibarr 25 ou plus récent et dernière version de Yaru
 ```
 
 `fetch-tools.sh` installe des versions figées, chacune vérifiée par son SHA256 avant utilisation. Au plus une fois tous les 7 jours, il cherche aussi des versions plus récentes de ces outils et les liste. Il ne les installe pas : chaque version va avec son SHA256 dans le script, donc changer de version est une modification manuelle, décrite en tête de `dev/setup/fetch-tools.sh`. `--check-updates` lance la recherche tout de suite, `--no-update-check` la saute.
 
 `sync-refs.py` télécharge deux références dans `dev/`, toutes deux ignorées par git : les sources de Dolibarr dans `dev/dolibarr/`, lues par PHPStan et copiées dans le lab, et les sources de Yaru dans `dev/yaru/`.
 
+Dolibuntu demande Dolibarr 25 ou plus récent : c'est la première version qui trouve le `theme_vars.inc.php` d'un thème fourni par un module. `sync-refs.py` prend la dernière version stable de Dolibarr quand elle est en 25 ou plus ; tant que la 25.0.0 n'est pas publiée, il prend à la place le dernier commit de la branche `develop`, et le signale. Après une nouvelle référence Dolibarr, réinstallez le lab avec `dev/lab/up.sh --reset`.
+
 ```bash
 python3 dev/setup/sync-refs.py --only yaru                 # une seule référence (dolibarr ou yaru)
 python3 dev/setup/sync-refs.py --yaru-version 26.10.3      # un tag Yaru donné au lieu du dernier
-python3 dev/setup/sync-refs.py --dolibarr-version X.Y.Z    # un tag Dolibarr donné au lieu du dernier
+python3 dev/setup/sync-refs.py --dolibarr-version X.Y.Z    # un tag Dolibarr donné (ou une branche, ex. develop) au lieu du choix par défaut
 python3 dev/setup/sync-refs.py --if-older-than 7d          # saute les références synchronisées il y a moins de 7 jours
 python3 dev/setup/sync-refs.py --force                     # retélécharge même si tout est à jour
 ```
