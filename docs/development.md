@@ -11,26 +11,33 @@ From the repository root:
 ```bash
 dev/setup/fetch-php.sh              # static PHP CLI into dev/php/
 dev/setup/fetch-tools.sh            # PHPStan, PHPUnit, Biome, MariaDB and the headless browser into dev/tools/ (SHA256 checked)
-python3 dev/setup/sync-refs.py      # local references: Dolibarr 25 or later and latest Yaru release
+python3 dev/setup/sync-refs.py      # local references: Dolibarr 25 or later, latest Yaru and libadwaita releases
 ```
 
 `fetch-tools.sh` installs pinned versions, each checked against its SHA256 before use. At most once every 7 days, it also looks for newer releases of these tools and lists them. It does not install them: each version goes with its SHA256 in the script, so upgrading is a manual change, described at the top of `dev/setup/fetch-tools.sh`. `--check-updates` looks right away, `--no-update-check` skips the lookup.
 
-`sync-refs.py` downloads two references into `dev/`, both ignored by git: the sources of Dolibarr in `dev/dolibarr/`, read by PHPStan and copied into the lab, and the sources of Yaru in `dev/yaru/`.
+`sync-refs.py` downloads three references into `dev/`, all ignored by git: the sources of Dolibarr in `dev/dolibarr/`, read by PHPStan and copied into the lab, the sources of libadwaita in `dev/libadwaita/` and the sources of Yaru in `dev/yaru/`.
 
 Dolibuntu needs Dolibarr 25 or later: it is the first version that finds the `theme_vars.inc.php` of a theme shipped in a module. `sync-refs.py` takes the latest stable Dolibarr release when it is 25 or later; until 25.0.0 is released, it takes the latest commit of the `develop` branch instead, and says so. After a new Dolibarr reference, reinstall the lab with `dev/lab/up.sh --reset`.
 
 ```bash
-python3 dev/setup/sync-refs.py --only yaru                 # one reference only (dolibarr or yaru)
+python3 dev/setup/sync-refs.py --only yaru                 # one reference only (dolibarr, yaru or libadwaita)
 python3 dev/setup/sync-refs.py --yaru-version 26.10.3      # a given Yaru tag instead of the latest
+python3 dev/setup/sync-refs.py --libadwaita-version 1.9.4  # a given libadwaita tag instead of the latest
 python3 dev/setup/sync-refs.py --dolibarr-version X.Y.Z    # a given Dolibarr tag (or branch, e.g. develop) instead of the default
 python3 dev/setup/sync-refs.py --if-older-than 7d          # skip references synced less than 7 days ago
 python3 dev/setup/sync-refs.py --force                     # download again even if already up to date
 ```
 
+### libadwaita reference
+
+libadwaita is the library that gives GNOME applications their look; Dolibuntu follows its style. `dev/libadwaita/` (about 13 MB) has the same layout as the upstream repository: the stylesheet, with its colours and widget styles, is in `dev/libadwaita/src/stylesheet/`.
+
+`sync-refs.py` downloads it from github.com/GNOME/libadwaita, the official read-only mirror of gitlab.gnome.org/GNOME/libadwaita. It takes the latest `X.Y.Z` tag and leaves out the alpha, beta and rc tags. At the time of writing this is 1.10.0.
+
 ### Yaru reference
 
-Yaru is the Ubuntu theme the look of Dolibuntu is based on. `dev/yaru/` (about 280 MB) has the same layout as the upstream repository: the sources of the GTK theme, with its colour palette and variables, are in `dev/yaru/gtk/src/`.
+Yaru is the Ubuntu theme; Dolibuntu takes its orange accent colour from it. `dev/yaru/` (about 280 MB) has the same layout as the upstream repository: the sources of the GTK theme, with its colour palette and variables, are in `dev/yaru/gtk/src/`.
 
 Yaru publishes no GitHub releases, only tags. `sync-refs.py` takes the latest numeric tag of github.com/ubuntu/yaru (`X.Y.Z`, sometimes `X.Y.Z.N`, where `X.Y` is the Ubuntu version it targets) and leaves out the Debian/Ubuntu packaging tags. At the time of writing this is 27.04.0, which targets the Ubuntu series still in development. `--yaru-version 26.10.3` pins the release of the current stable Ubuntu.
 

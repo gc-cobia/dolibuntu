@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Un thème Dolibarr dans le style du thème GNOME Yaru, clair et sombre, fourni sous forme de module.
+Un thème Dolibarr dans le style des applications GNOME (libadwaita) avec l'accent orange d'Ubuntu, clair et sombre, fourni sous forme de module.
 
 ## Démarrage rapide
 

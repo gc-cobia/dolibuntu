@@ -10,83 +10,85 @@
  * Included several times per page, sometimes inside a function: keep it to variable assignments.
  *
  * eldy's file is included first (it defines every variable, including the colour-blind variants kept unchanged), then
- * the colours below replace eldy's with Yaru's light ones (Yaru 27.04.0, default orange accent). Format 'r,g,b' as in
- * eldy. Sources are relative to dev/yaru/ (gtk/src/default/gtk-4.0/ when only a file name is given); "computed" values
- * apply the SCSS functions exactly: see .agents/skills/dolibuntu/yaru-mapping.md.
+ * the colours below replace eldy's with libadwaita's light ones (libadwaita 1.10.0), with Ubuntu's orange accent from
+ * Yaru (27.04.0). Format 'r,g,b' as in eldy. Sources are relative to dev/libadwaita/src/stylesheet/ unless they start
+ * with "Yaru"; "resolved" = a translucent libadwaita colour composited over the background it is drawn on, "computed" =
+ * a libadwaita formula applied exactly: see .agents/skills/dolibuntu/adwaita-mapping.md.
  */
 
 include DOL_DOCUMENT_ROOT.'/theme/eldy/theme_vars.inc.php';
 
-// Chart palette: Yaru accent colours (common/accent-colors.scss.in:6-30) then palette colours (_palette.scss).
-// eldy's colour-blind palettes (MAIN_OPTIMIZEFORCOLORBLIND, set by eldy's file outside the stylesheet) are kept.
+// Chart palette: Ubuntu's orange accent, then libadwaita's accent colours (_colors.scss:156-164, its own orange left
+// out: too close to Ubuntu's), then palette colours (_palette.scss). eldy's colour-blind palettes
+// (MAIN_OPTIMIZEFORCOLORBLIND, set by eldy's file outside the stylesheet) are kept.
 if (defined('ISLOADEDBYSTEELSHEET') || !getDolGlobalString('MAIN_OPTIMIZEFORCOLORBLIND')) {
 	$theme_datacolor = array(
-		array(233, 84, 32),		// #E95420 default (orange), accent-colors.scss.in:6
-		array(0, 115, 229),		// #0073E5 blue, :18
-		array(3, 135, 91),		// #03875B viridian, :14
-		array(200, 136, 0),		// #C88800 yellow, :28
-		array(119, 100, 216),	// #7764D8 purple, :20
-		array(218, 52, 80),		// #DA3450 red, :26
-		array(48, 130, 128),	// #308280 prussiangreen, :16
-		array(179, 76, 179),	// #B34CB3 magenta, :22
-		array(75, 133, 1),		// #4B8501 olive, :12
-		array(179, 145, 105),	// #B39169 wartybrown, :30
-		array(101, 123, 105),	// #657B69 sage, :10
-		array(120, 120, 89),	// #787859 bark, :8
-		array(146, 77, 139),	// #924D8B $aubergine, _palette.scss:15
-		array(25, 182, 238)		// #19B6EE $blue, _palette.scss:34
+		array(233, 84, 32),		// #E95420 Ubuntu orange, Yaru common/accent-colors.scss.in:6
+		array(53, 132, 228),	// #3584e4 --accent-blue
+		array(58, 148, 74),		// #3a944a --accent-green
+		array(200, 136, 0),		// #c88800 --accent-yellow
+		array(145, 65, 172),	// #9141ac --accent-purple
+		array(33, 144, 164),	// #2190a4 --accent-teal
+		array(230, 45, 66),		// #e62d42 --accent-red
+		array(213, 97, 153),	// #d56199 --accent-pink
+		array(111, 131, 150),	// #6f8396 --accent-slate
+		array(152, 106, 68),	// #986a44 $brown_3
+		array(26, 95, 180),		// #1a5fb4 $blue_5
+		array(38, 162, 105),	// #26a269 $green_5
+		array(192, 97, 203),	// #c061cb $purple_2
+		array(119, 118, 123)	// #77767b $dark_1
 	);
 }
 
 // Colors
-$colorbackbody = '255,255,255';				// view $base_color #ffffff, _colors.scss:9
-$colorbackhmenu1 = '235,235,235';			// headerbar #ebebeb = darken($bg_color, 6%), _common.scss:1537
-$colorbackvmenu1 = '250,250,250';			// sidebar $bg_color #FAFAFA, _tweaks.scss:2-4, _colors.scss:6,11
-$colortopbordertitle1 = '214,214,214';		// tree/column view lines #d6d6d6 = mix($borders_color, $base_color, 80%), _common.scss:1755
-$colorbacktitle1 = '235,235,235';			// $menu_selected_color #ebebeb = darken($bg_color, 6%), _colors.scss:27 (white inputs stay visible on it)
-$colorbacktabcard1 = '255,255,255';			// view $base_color #ffffff, _colors.scss:9
-$colorbacklineimpair1 = '255,255,255';		// list $base_color #ffffff, _common.scss:3319-3322
+$colorbackbody = '250,250,251';				// window_bg_color #fafafb, _colors.scss:32
+$colorbackhmenu1 = '255,255,255';			// headerbar_bg_color #ffffff, _colors.scss:40
+$colorbackvmenu1 = '235,235,237';			// sidebar_bg_color #ebebed, _colors.scss:48
+$colortopbordertitle1 = '237,237,238';		// boxed list row separator card_shade_color RGB(0 0 6 / 7%) on the card, _lists.scss:346, _colors.scss:63 (resolved #ededee)
+$colorbacktitle1 = '255,255,255';			// column view header: no fill of its own, on the card card_bg_color #ffffff, _column-view.scss:11-17
+$colorbacktabcard1 = '255,255,255';			// card_bg_color #ffffff, _colors.scss:61
+$colorbacklineimpair1 = '255,255,255';		// boxed list rows on the card, card_bg_color #ffffff
 $colorbacklineimpair2 = '255,255,255';		// idem
 $colorbacklinepair1 = '255,255,255';		// idem
 $colorbacklinepair2 = '255,255,255';		// idem
-$colorbacklinepairhover = '245,245,245';	// row:hover transparentize($fg_color, 0.95) over #ffffff, _common.scss:3350
-$colorbacklinepairchecked = '243,217,208';	// rubberband transparentize(darken($selected_bg_color, 10%), 0.8) over #ffffff, _common.scss:144-147
-$colorbacklinebreak = '250,250,250';		// window $bg_color #FAFAFA, _colors.scss:6,11
-$colortexttitlenotab = '61,61,61';			// $fg_color = $inkstone #3D3D3D, _colors.scss:12, _palette.scss:3
-$colortexttitle = '61,61,61';				// $fg_color #3D3D3D
-$colortexttitlelink = '61,61,61';			// $fg_color #3D3D3D
-$colortext = '0,0,0';						// view $text_color black, _colors.scss:10
-$colortextlink = '186,37,1';				// $link_color #ba2501 = optimize-contrast($bg_color, $accent_bg_color, 6), _colors.scss:85-86
-$butactionbg = '214,66,29';					// orange accent bg optimised for white text #d6421d, common/accent-colors.scss.in:47,58-59
-$textbutaction = '255,255,255';				// $accent_fg_color white, _palette.scss:41
+$colorbacklinepairhover = '249,249,249';	// boxed list row hover color-mix(currentColor 3%) on the card, _lists.scss:353-355 (resolved #f9f9f9)
+$colorbacklinepairchecked = '250,212,199';	// $view_selected_color color-mix(accent_bg 25%) on the card, _colors.scss:276 (resolved #fad4c7)
+$colorbacklinebreak = '250,250,251';		// window_bg_color #fafafb
+$colortexttitlenotab = '50,50,55';			// window_fg_color RGB(0 0 6 / 80%) on the window, _colors.scss:33 (resolved #323237)
+$colortexttitle = '51,51,56';				// card_fg_color RGB(0 0 6 / 80%) on the card, _colors.scss:62 (resolved #333338)
+$colortexttitlelink = '51,51,56';			// idem
+$colortext = '51,51,56';					// view/card fg RGB(0 0 6 / 80%) on the card (resolved #333338)
+$colortextlink = '183,31,0';				// $link_color = accent_color = oklab(from #E95420 min(l, 0.5) a b), _colors.scss:25,265 (computed #b71f00)
+$butactionbg = '214,66,29';					// suggested-action accent_bg_color: Yaru's orange optimised for white text #d6421d, Yaru common/accent-colors.scss.in:57-59
+$textbutaction = '255,255,255';				// accent_fg_color white, Yaru common/accent-colors.scss.in:55
 
-// text color (text on a view: readable on #ffffff)
-$textSuccess = '#0e8420';	// $green, _palette.scss:31 (4.84:1 on white; $success_color #109b26 gives 3.66:1)
-$textWarning = '#a36600';	// yellow accent text colour optimised for $bg_color, common/accent-colors.scss.in:27,47-49
-$textDanger = '#c7162b';	// $error_color = $red, _colors.scss:35, _palette.scss:22
+// text color (text on the card): libadwaita standalone colours, oklab(from X_bg_color min(l, 0.5) a b), _colors.scss:25-29
+$textSuccess = '#007c3d';	// success_color from success_bg_color $green_4 (computed, 5.3:1 on white)
+$textWarning = '#905400';	// warning_color from warning_bg_color $yellow_5 (computed, 6.1:1)
+$textDanger = '#c30000';	// error_color from error_bg_color $red_3 (computed, 6.3:1)
 
-// Badges colors (white text unless stated): contrast-optimised Yaru colours, at least 4.5:1 with white
-$badgePrimary = '#d6421d';		// orange accent bg optimised for white text, common/accent-colors.scss.in:47,58-59
-$badgeSecondary = '#5D5D5D';	// $slate, _palette.scss:4
-$badgeInfo = '#5D5D5D';			// $slate (eldy uses the same colour for secondary and info)
-$badgeSuccess = '#0e8420';		// $green, _palette.scss:31
-$badgeWarning = '#a86800';		// yellow accent bg optimised for white text, common/accent-colors.scss.in:27,58-59 ($yellow #f99b11 gives 2.16:1)
-$badgeDanger = '#c7162b';		// $error_color = $red, _colors.scss:35
-$badgeDark = '#3D3D3D';			// $inkstone, _palette.scss:3
-$badgeLight = '#F7F7F7';		// $porcelain, _palette.scss:9 (dark text)
+// Badges colors (white text unless stated): at least 4.5:1 with their text
+$badgePrimary = '#d6421d';		// accent_bg_color, as $butactionbg
+$badgeSecondary = '#5e5c64';	// $dark_2, _palette.scss:42 (6.6:1)
+$badgeInfo = '#5e5c64';			// $dark_2 (eldy uses the same colour for secondary and info)
+$badgeSuccess = '#007c3d';		// success_color (success_bg_color $green_4 gives 2.3:1 with white)
+$badgeWarning = '#e5a50a';		// warning_bg_color $yellow_5 with warning_fg_color RGB(0 0 0 / 80%), _colors.scss:19-20 (7.3:1)
+$badgeDanger = '#e01b24';		// destructive_bg_color / error_bg_color $red_3 with white, _colors.scss:12-13,22-23 (4.8:1)
+$badgeDark = '#3d3846';			// $dark_3, _palette.scss:43
+$badgeLight = '#f6f5f4';		// $light_2, _palette.scss:37 (dark text)
 
-// Status colours (eldy's meaning in comments; eldy picks the text colour itself)
-$badgeStatus0 = '#CCCCCC';		// draft: $silk, _palette.scss:10
-$badgeStatus1 = '#a86800';		// validated: as $badgeWarning
-$badgeStatus1b = '#a86800';		// validated: as $badgeWarning
-$badgeStatus2 = '#4b8501';		// approved: olive accent bg optimised for white text, common/accent-colors.scss.in:12,58-59
-$badgeStatus3 = '#f99b11';		// $warning_color = $yellow, _colors.scss:34 (outlined badge, no white text)
-$badgeStatus4 = '#0e8420';		// ok: as $badgeSuccess
-$badgeStatus4b = '#0e8420';		// ok: as $badgeSuccess
-$badgeStatus5 = '#CCCCCC';		// $silk
-$badgeStatus6 = '#CCCCCC';		// $silk
-$badgeStatus7 = '#0e8420';		// as $badgeSuccess
-$badgeStatus8 = '#c7162b';		// error: as $badgeDanger
-$badgeStatus9 = '#F7F7F7';		// $porcelain, _palette.scss:9
-$badgeStatus10 = '#c7162b';		// as $badgeDanger
-$badgeStatus11 = '#03875b';		// viridian accent bg optimised for white text, common/accent-colors.scss.in:14,58-59
+// Status colours (eldy's meaning in comments; text colours are set in style.css.php)
+$badgeStatus0 = '#c0bfbc';		// draft (border only): $light_4, _palette.scss:39
+$badgeStatus1 = '#e5a50a';		// validated: warning_bg_color, as $badgeWarning
+$badgeStatus1b = '#e5a50a';		// validated (border only): idem
+$badgeStatus2 = '#26a269';		// approved: $green_5, _palette.scss:10 (dark text, 5.2:1)
+$badgeStatus3 = '#e5a50a';		// border only: warning_bg_color
+$badgeStatus4 = '#007c3d';		// ok: as $badgeSuccess
+$badgeStatus4b = '#007c3d';		// ok (border only): idem
+$badgeStatus5 = '#c0bfbc';		// border only: $light_4
+$badgeStatus6 = '#deddda';		// $light_3, _palette.scss:38 (dark text)
+$badgeStatus7 = '#007c3d';		// border only: as $badgeSuccess
+$badgeStatus8 = '#e01b24';		// error: as $badgeDanger
+$badgeStatus9 = '#f6f5f4';		// $light_2 (dark text)
+$badgeStatus10 = '#e01b24';		// border only: as $badgeDanger
+$badgeStatus11 = '#2190a4';		// --accent-teal, _colors.scss:157 (dark text, 4.6:1)

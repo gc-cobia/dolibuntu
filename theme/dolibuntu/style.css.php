@@ -7,7 +7,7 @@
  * Stylesheet of the Dolibuntu theme: an overlay on Dolibarr's eldy theme.
  * It runs eldy's own style.css.php (which loads main.inc.php, sends the CSS headers and prints the whole eldy CSS),
  * then prints Dolibuntu's CSS after it, so that Dolibuntu's rules win at equal specificity.
- * Mapping of eldy's variables to Yaru's colours, with sources: .agents/skills/dolibuntu/yaru-mapping.md.
+ * Look: libadwaita (GNOME applications) with Ubuntu's orange accent; mapping and sources: .agents/skills/dolibuntu/adwaita-mapping.md.
  */
 
 // Locate Dolibarr's htdocs directory: DOL_DOCUMENT_ROOT does not exist before main.inc.php is loaded, and the
@@ -72,7 +72,7 @@ $dolibuntuReadThemeVars = static function (string $file): array {
 	include $file;
 	return get_defined_vars();
 };
-$dolibuntuYaru = $dolibuntuReadThemeVars(__DIR__.'/theme_vars.inc.php');
+$dolibuntuOwn = $dolibuntuReadThemeVars(__DIR__.'/theme_vars.inc.php');
 $dolibuntuEldyDefaults = $dolibuntuReadThemeVars(dirname($dolibuntuEldy).'/theme_vars.inc.php');
 
 /**
@@ -126,65 +126,66 @@ $dolibuntuIsCustomised = static function (string $setting, string $eldyvar) use 
 	return colorStringToArray($value, array()) != colorStringToArray($default, array());
 };
 
+
 /*
  * CSS variables overridden by Dolibuntu: name => array(light value, dark value, settings that keep eldy's light value
  * when customised: THEME_ELDY_* setting => eldy theme_vars variable). Light values of eldy's theme_vars variables come
- * from Dolibuntu's theme_vars.inc.php (single source, with their Yaru sources); the others are Yaru tokens with their
- * source next to them (gtk/src/default/gtk-4.0/ unless stated). null = not overridden in that variant.
+ * from Dolibuntu's theme_vars.inc.php (single source, with their sources); the others are libadwaita values with their
+ * source next to them (dev/libadwaita/src/stylesheet/). null = not overridden in that variant.
+ * Dark values: libadwaita's dark colours, _colors.scss:82-141; "resolved" = translucent colour composited over the
+ * surface it is drawn on: the dark card is card_bg_color RGB(255 255 255 / 8%) over window_bg_color #222226 = #343437.
  */
-$dolibuntuY = static function (string $name) use ($dolibuntuYaru): string {
-	return isset($dolibuntuYaru[$name]) ? (string) $dolibuntuYaru[$name] : '';
+$dolibuntuOwnVar = static function (string $name) use ($dolibuntuOwn): string {
+	return isset($dolibuntuOwn[$name]) ? (string) $dolibuntuOwn[$name] : '';
 };
 $dolibuntuVars = array(
-	// Top menu = headerbar. Dark: darken($bg_color, 10%) drawn with lighten(…, 6%) = #222222, _common.scss:1537, _drawing.scss:374
-	'colorbackhmenu1' => array($dolibuntuY('colorbackhmenu1'), '34,34,34', array('THEME_ELDY_TOPMENU_BACK1' => 'colorbackhmenu1')),
-	// Text on the headerbar: $fg_color #3D3D3D / $porcelain #F7F7F7, _colors.scss:12
-	'colortextbackhmenu' => array('61,61,61', '247,247,247', array('THEME_ELDY_TOPMENU_BACK1' => 'colorbackhmenu1')),
-	// Left menu = sidebar: $bg_color #FAFAFA / lighten($jet, 8%) #2c2c2c, _tweaks.scss:2-4, _colors.scss:6-7,11
-	'colorbackvmenu1' => array($dolibuntuY('colorbackvmenu1'), '44,44,44', array('THEME_ELDY_VERMENU_BACK1' => 'colorbackvmenu1')),
-	'colortextbackvmenu' => array('61,61,61', '247,247,247', array('THEME_ELDY_VERMENU_BACK1' => 'colorbackvmenu1')),	// $fg_color
-	'colorbackmobilemenu' => array('250,250,250', '44,44,44', array()),	// left menu on small screens: sidebar $bg_color
-	// Body, cards and lists = view: $base_color #ffffff / lighten($jet, 6%) #272727, _colors.scss:9
-	'colorbackbody' => array($dolibuntuY('colorbackbody'), '39,39,39', array('THEME_ELDY_BACKBODY' => 'colorbackbody')),
-	'colorbacktabcard1' => array($dolibuntuY('colorbacktabcard1'), '39,39,39', array('THEME_ELDY_BACKTABCARD1' => 'colorbacktabcard1')),
-	'colortextbacktab' => array('0,0,0', '255,255,255', array('THEME_ELDY_BACKTABCARD1' => 'colorbacktabcard1')),	// $text_color, _colors.scss:10
-	'colorbacklineimpair1' => array($dolibuntuY('colorbacklineimpair1'), '39,39,39', array('THEME_ELDY_LINEIMPAIR1' => 'colorbacklineimpair1')),
-	'colorbacklineimpair2' => array($dolibuntuY('colorbacklineimpair2'), '39,39,39', array('THEME_ELDY_LINEIMPAIR2' => 'colorbacklineimpair2')),
-	'colorbacklinepair1' => array($dolibuntuY('colorbacklinepair1'), '39,39,39', array('THEME_ELDY_LINEPAIR1' => 'colorbacklinepair1')),
-	'colorbacklinepair2' => array($dolibuntuY('colorbacklinepair2'), '39,39,39', array('THEME_ELDY_LINEPAIR2' => 'colorbacklinepair2')),
-	// Row hover: transparentize($fg_color, 0.95) over the view, #313131 in dark, _common.scss:3350
-	'colorbacklinepairhover' => array($dolibuntuY('colorbacklinepairhover'), '49,49,49', array('THEME_ELDY_USE_HOVER' => 'colorbacklinepairhover')),
-	// Checked rows: rubberband fill transparentize(darken($selected_bg_color, 10%), 0.8) over the view, #462c23 in dark, _common.scss:144-147
-	'colorbacklinepairchecked' => array($dolibuntuY('colorbacklinepairchecked'), '70,44,35', array('THEME_ELDY_USE_CHECKED' => 'colorbacklinepairchecked')),
-	// List headers with their filter inputs, box titles: $menu_selected_color #ebebeb / lighten($bg_color, 6%) #3c3c3c, _colors.scss:27
-	'colorbacktitle1' => array($dolibuntuY('colorbacktitle1'), '60,60,60', array('THEME_ELDY_BACKTITLE1' => 'colorbacktitle1')),
-	// Break lines: window $bg_color #FAFAFA / #2c2c2c
-	'colorbacklinebreak' => array($dolibuntuY('colorbacklinebreak'), '44,44,44', array('THEME_ELDY_LINEBREAK' => 'colorbacklinebreak')),
-	// Table lines: mix($borders_color, $base_color, 80%) #d6d6d6 / mix($fg_color, $base_color, 20%) #515151, _common.scss:1755
-	'colortopbordertitle1' => array($dolibuntuY('colortopbordertitle1'), '81,81,81', array('THEME_ELDY_TOPBORDER_TITLE1' => 'colortopbordertitle1')),
-	// Titles: $fg_color #3D3D3D / #F7F7F7
-	'colortexttitlenotab' => array($dolibuntuY('colortexttitlenotab'), '247,247,247', array('THEME_ELDY_TEXTTITLENOTAB' => 'colortexttitlenotab')),
-	'colortexttitle' => array($dolibuntuY('colortexttitle'), '247,247,247', array('THEME_ELDY_TEXTTITLE' => 'colortexttitle', 'THEME_ELDY_BACKTITLE1' => 'colorbacktitle1')),
-	'colortexttitlelink' => array($dolibuntuY('colortexttitlelink'), '247,247,247', array('THEME_ELDY_TEXTTITLELINK' => 'colortexttitlelink', 'THEME_ELDY_BACKTITLE1' => 'colorbacktitle1')),
-	// Text: view $text_color black / white, _colors.scss:10
-	'colortext' => array($dolibuntuY('colortext'), '255,255,255', array('THEME_ELDY_TEXT' => 'colortext')),
-	'oddevencolor' => array('0,0,0', '255,255,255', array()),
-	// Links: $link_color #ba2501 / #ff7e43 = optimize-contrast($bg_color, $accent_bg_color, 6 / 5.5), _colors.scss:85-86
-	'colortextlink' => array($dolibuntuY('colortextlink'), '255,126,67', array('THEME_ELDY_TEXTLINK' => 'colortextlink')),
-	'btncolortext' => array($dolibuntuY('colortextlink'), '255,126,67', array('THEME_ELDY_TEXTLINK' => 'colortextlink')),
-	// Action buttons: orange accent bg optimised for white text, #d6421d / #d13c1c, common/accent-colors.scss.in:47,58-59
-	'butactionbg' => array($dolibuntuY('butactionbg'), '209,60,28', array('THEME_ELDY_BTNACTION' => 'butactionbg', 'THEME_ELDY_TEXTBTNACTION' => 'textbutaction')),
-	'textbutaction' => array($dolibuntuY('textbutaction'), '255,255,255', array('THEME_ELDY_BTNACTION' => 'butactionbg', 'THEME_ELDY_TEXTBTNACTION' => 'textbutaction')),
-	// Entries: $base_color (dark: darken($base_color, 2%) #222222 for entries on views, _tweaks.scss:9-13), $borders_color #cccccc / #131313, _drawing.scss:53-57, _colors.scss:18
-	'inputbackgroundcolor' => array('255,255,255', '34,34,34', array()),
-	'inputbordercolor' => array('204,204,204', '19,19,19', array()),
-	// Disabled entries: $insensitive_bg_color #fcfcfc / #2a2a2a, $insensitive_fg_color #9c9c9c / #929292, _colors.scss:54-55
-	'inputbackgroundcolordisabled' => array('252,252,252', '42,42,42', array()),
-	'inputcolordisabled' => array('156,156,156', '146,146,146', array()),
-	// Borders of the statistics boxes: $borders_color #cccccc / #131313, _colors.scss:18
-	'colorboxstatsborder' => array('204,204,204', '19,19,19', array()),
-	// Chart background in dark mode: the view, $base_color #272727 (light: eldy's transparent value is kept)
-	'dolgraphbg' => array(null, '39,39,39', array()),
+	// Top menu = header bar: headerbar_bg_color #ffffff / #2e2e32, headerbar_fg_color RGB(0 0 6 / 80%) / white, _colors.scss:40-41,103-104
+	'colorbackhmenu1' => array($dolibuntuOwnVar('colorbackhmenu1'), '46,46,50', array('THEME_ELDY_TOPMENU_BACK1' => 'colorbackhmenu1')),
+	'colortextbackhmenu' => array('51,51,56', '255,255,255', array('THEME_ELDY_TOPMENU_BACK1' => 'colorbackhmenu1')),	// resolved #333338
+	// Left menu = sidebar: sidebar_bg_color #ebebed / #2e2e32, sidebar_fg_color RGB(0 0 6 / 80%) / white, _colors.scss:48-49,110-111
+	'colorbackvmenu1' => array($dolibuntuOwnVar('colorbackvmenu1'), '46,46,50', array('THEME_ELDY_VERMENU_BACK1' => 'colorbackvmenu1')),
+	'colortextbackvmenu' => array('47,47,52', '255,255,255', array('THEME_ELDY_VERMENU_BACK1' => 'colorbackvmenu1')),	// resolved #2f2f34
+	'colorbackmobilemenu' => array('235,235,237', '46,46,50', array()),	// left menu on small screens: sidebar_bg_color
+	// Page = window: window_bg_color #fafafb / #222226, _colors.scss:32,95
+	'colorbackbody' => array($dolibuntuOwnVar('colorbackbody'), '34,34,38', array('THEME_ELDY_BACKBODY' => 'colorbackbody')),
+	// Cards (tab content, lists): card_bg_color #ffffff / resolved #343437, card_fg_color, _colors.scss:61-62,123-124
+	'colorbacktabcard1' => array($dolibuntuOwnVar('colorbacktabcard1'), '52,52,55', array('THEME_ELDY_BACKTABCARD1' => 'colorbacktabcard1')),
+	'colortextbacktab' => array('51,51,56', '255,255,255', array('THEME_ELDY_BACKTABCARD1' => 'colorbacktabcard1')),
+	'colorbacklineimpair1' => array($dolibuntuOwnVar('colorbacklineimpair1'), '52,52,55', array('THEME_ELDY_LINEIMPAIR1' => 'colorbacklineimpair1')),
+	'colorbacklineimpair2' => array($dolibuntuOwnVar('colorbacklineimpair2'), '52,52,55', array('THEME_ELDY_LINEIMPAIR2' => 'colorbacklineimpair2')),
+	'colorbacklinepair1' => array($dolibuntuOwnVar('colorbacklinepair1'), '52,52,55', array('THEME_ELDY_LINEPAIR1' => 'colorbacklinepair1')),
+	'colorbacklinepair2' => array($dolibuntuOwnVar('colorbacklinepair2'), '52,52,55', array('THEME_ELDY_LINEPAIR2' => 'colorbacklinepair2')),
+	// Row hover: boxed list row color-mix(currentColor 3%) on the card, resolved #3a3a3d in dark, _lists.scss:353-355
+	'colorbacklinepairhover' => array($dolibuntuOwnVar('colorbacklinepairhover'), '58,58,61', array('THEME_ELDY_USE_HOVER' => 'colorbacklinepairhover')),
+	// Checked rows: $view_selected_color color-mix(accent_bg 25%) on the card, resolved #613c31 in dark, _colors.scss:276
+	'colorbacklinepairchecked' => array($dolibuntuOwnVar('colorbacklinepairchecked'), '97,60,49', array('THEME_ELDY_USE_CHECKED' => 'colorbacklinepairchecked')),
+	// List headers and box titles: column view header, no fill of its own (the card), _column-view.scss:11-17
+	'colorbacktitle1' => array($dolibuntuOwnVar('colorbacktitle1'), '52,52,55', array('THEME_ELDY_BACKTITLE1' => 'colorbacktitle1')),
+	'colorbacklinebreak' => array($dolibuntuOwnVar('colorbacklinebreak'), '34,34,38', array('THEME_ELDY_LINEBREAK' => 'colorbacklinebreak')),	// window_bg_color
+	// Row separators: card_shade_color RGB(0 0 6 / 7%) / RGB(0 0 6 / 36%) on the card, resolved #212125 in dark, _lists.scss:346
+	'colortopbordertitle1' => array($dolibuntuOwnVar('colortopbordertitle1'), '33,33,37', array('THEME_ELDY_TOPBORDER_TITLE1' => 'colortopbordertitle1')),
+	// Titles and text: window/card fg RGB(0 0 6 / 80%) resolved / white
+	'colortexttitlenotab' => array($dolibuntuOwnVar('colortexttitlenotab'), '255,255,255', array('THEME_ELDY_TEXTTITLENOTAB' => 'colortexttitlenotab')),
+	'colortexttitle' => array($dolibuntuOwnVar('colortexttitle'), '255,255,255', array('THEME_ELDY_TEXTTITLE' => 'colortexttitle', 'THEME_ELDY_BACKTITLE1' => 'colorbacktitle1')),
+	'colortexttitlelink' => array($dolibuntuOwnVar('colortexttitlelink'), '255,255,255', array('THEME_ELDY_TEXTTITLELINK' => 'colortexttitlelink', 'THEME_ELDY_BACKTITLE1' => 'colorbacktitle1')),
+	'colortext' => array($dolibuntuOwnVar('colortext'), '255,255,255', array('THEME_ELDY_TEXT' => 'colortext')),
+	'oddevencolor' => array('51,51,56', '255,255,255', array()),
+	// Links: $link_color = accent_color, oklab(from #E95420 min(l, 0.5) a b) / max(l, 0.85): #b71f00 / #ff9a6a (computed), _colors.scss:25,88,265
+	'colortextlink' => array($dolibuntuOwnVar('colortextlink'), '255,154,106', array('THEME_ELDY_TEXTLINK' => 'colortextlink')),
+	'btncolortext' => array($dolibuntuOwnVar('colortextlink'), '255,154,106', array('THEME_ELDY_TEXTLINK' => 'colortextlink')),
+	// Suggested action: accent_bg_color = Yaru's orange optimised for white text, #d6421d / #d13c1c, Yaru common/accent-colors.scss.in:57-59
+	'butactionbg' => array($dolibuntuOwnVar('butactionbg'), '209,60,28', array('THEME_ELDY_BTNACTION' => 'butactionbg', 'THEME_ELDY_TEXTBTNACTION' => 'textbutaction')),
+	'textbutaction' => array($dolibuntuOwnVar('textbutaction'), '255,255,255', array('THEME_ELDY_BTNACTION' => 'butactionbg', 'THEME_ELDY_TEXTBTNACTION' => 'textbutaction')),
+	// Entries: fill color-mix(currentColor 10%) on the card, resolved #ebebeb / #48484b, no border (drawn in the fill colour), widgets/_entries.scss:4-10
+	'inputbackgroundcolor' => array('235,235,235', '72,72,75', array()),
+	'inputbordercolor' => array('235,235,235', '72,72,75', array()),
+	// Disabled entries: filter Opacity(--disabled-opacity 50%), widgets/_entries.scss:40, _colors.scss:320, resolved
+	'inputbackgroundcolordisabled' => array('245,245,245', '62,62,65', array()),
+	'inputcolordisabled' => array('147,147,149', '158,158,160', array()),
+	// Borders of the statistics boxes: $border_color color-mix(currentColor 15%) on the card, resolved #e0e0e1 / #525255, _colors.scss:263
+	'colorboxstatsborder' => array('224,224,225', '82,82,85', array()),
+	// Chart background in dark mode: the dark card (light: eldy's transparent value is kept)
+	'dolgraphbg' => array(null, '52,52,55', array()),
 );
 
 /**
@@ -233,96 +234,54 @@ $dolibuntuPrintVars = static function (int $variant) use ($dolibuntuVars, $dolib
 	}
 };
 
-?>
-
-/* ============================================================================================================== */
-/* Dolibuntu                                                                                                       */
-/* ============================================================================================================== */
-
-/* Colours: Yaru (Ubuntu's GNOME theme), light variant */
-:root {
-<?php $dolibuntuPrintVars(0); ?>
-}
-
-<?php
 // Dark variant: same condition and wrapper as eldy's dark block ('' when dark mode is disabled)
 $dolibuntuDarkMedia = '';
 if (getDolGlobalInt('THEME_DARKMODEENABLED')) {
 	$dolibuntuDarkMedia = (getDolGlobalInt('THEME_DARKMODEENABLED') != 2) ? '@media (prefers-color-scheme: dark)' : '@media not print';
 }
-if ($dolibuntuDarkMedia !== '') {
-	print "/* Colours: Yaru, dark variant */\n";
-	print $dolibuntuDarkMedia." {\n";
-	print ":root {\n";
-	$dolibuntuPrintVars(1);
-	print "}\n";
-	// eldy sets body and button text to #bbb in dark mode: Yaru view text is $text_color white, _colors.scss:10
-	print "body, button {\n\tcolor: rgb(255, 255, 255);\n}\n";
-	print "}\n";
-}
 
 /*
- * Components (stage B): Yaru shapes and states for eldy's components, after the colours above.
- * Yaru tokens that eldy has no CSS variable for are declared as --dolibuntu-* variables (light, then dark), so that
+ * libadwaita values that eldy has no CSS variable for, declared as --dolibuntu-* variables (light, then dark) so that
  * the rules below are written once. Every value is a constant of this file (nothing from a setting or the URL), with
- * its Yaru source; Yaru paths are relative to dev/yaru/gtk/src/default/gtk-4.0/ unless they start with common/.
- * "computed" = SCSS function applied exactly (see .agents/skills/dolibuntu/yaru-mapping.md, "Components").
+ * its source in dev/libadwaita/src/stylesheet/ (Yaru: dev/yaru/). libadwaita's colours that depend on the colour of
+ * the element (color-mix() with currentColor) are written as is in the rules below, in both variants.
  */
 $dolibuntuTokens = array(
-	// $fg_color: $inkstone / $porcelain, _colors.scss:12, _palette.scss:3,9
-	'fg' => array('#3D3D3D', '#F7F7F7'),
-	// $selected_bg_color = $accent_bg_color = $orange, _colors.scss:15, _palette.scss:25,40 (indicators, no text on it)
+	// window_fg_color / card_fg_color RGB(0 0 6 / 80%) / white, _colors.scss:33,62,96,124
+	'fg' => array('rgb(0 0 6 / 80%)', '#ffffff'),
+	// Ubuntu's orange, libadwaita's accent_bg_color for indicators (no text on it), Yaru common/accent-colors.scss.in:6
 	'accent' => array('#E95420', '#E95420'),
-	// Accent bg optimised for white text (selected items carrying text), common/accent-colors.scss.in:47,58-59
+	// accent_bg_color under white text: Yaru's orange optimised for white text, Yaru common/accent-colors.scss.in:57-59
 	'accent-bg' => array('#d6421d', '#d13c1c'),
-	// $borders_color = darken($bg_color, 18% / 10%), _colors.scss:18
-	'borders' => array('#cccccc', '#131313'),
-	// $alt_borders_color = darken($bg_color, 24% / 18%), _colors.scss:19 (headerbar bottom border, _common.scss:1532-1534)
-	'alt-borders' => array('#bdbdbd', '#000000'),
-	// separator: lighten($borders_color, 5%), _common.scss:3309-3313 (computed)
-	'separator' => array('#d9d9d9', '#202020'),
-	// $menu_selected_color = darken / lighten($bg_color, 6%), _colors.scss:27
-	'menu-selected' => array('#ebebeb', '#3c3c3c'),
-	// .navigation-sidebar > row:hover = darken / lighten($menu_selected_color, 5%), _common.scss:3818-3820 (computed)
-	'menu-hover' => array('#dedede', '#484848'),
-	// popover background $menu_color = $bg_color / lighten($jet, 2%), _colors.scss:26 (computed)
-	'menu' => array('#fafafa', '#1d1d1d'),
-	// popover border transparentize(black, 0.77 / 0.25), _common.scss:1955
-	'popover-border' => array('rgba(0, 0, 0, 0.23)', 'rgba(0, 0, 0, 0.75)'),
-	// popover separator mix($bg_color, $borders_color, 30%), _common.scss:1978-1979 (computed)
-	'popover-separator' => array('#dadada', '#1a1a1a'),
-	// $focus_border_color = transparentize(lighten($accent_bg_color, 14%), 0.3), _colors.scss:79 (computed)
-	'focus' => array('rgba(239, 134, 97, 0.7)', 'rgba(239, 134, 97, 0.7)'),
-	// $alt_focus_border_color (focus ring of coloured buttons), _colors.scss:80
-	'alt-focus' => array('rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.3)'),
-	// $checkradio_bg_color = lighten($accent_bg_color, 5%) / $accent_bg_color, _colors.scss:74 (computed)
-	'checkradio' => array('#eb6637', '#E95420'),
-	// Button, $c = lighten($bg_color, 2%): normal lighten($c, 2% / 4%), hover darken($c, 2%) / lighten($c, 6%),
-	// active darken($c, 14% / 9%), _drawing.scss:113-161 (computed)
-	'button' => array('#ffffff', '#3c3c3c'),
-	'button-hover' => array('#fafafa', '#414141'),
-	'button-active' => array('#dbdbdb', '#1b1b1b'),
-	// destructive-action: button(normal/hover/active, $destructive_color, white), $destructive_color = $red / darken($red, 10%),
-	// _common.scss:744-760, _colors.scss:37, _drawing.scss:113-161, border _border_color() = darken($c, 20% / 15% on hover) (computed)
-	'destructive' => array('#d0172d', '#ab1325'),
-	'destructive-hover' => array('#be1529', '#b51427'),
-	'destructive-active' => array('#870f1d', '#700c18'),
-	'destructive-border' => array('#6b0c17', '#3d070d'),
-	'destructive-border-hover' => array('#820e1c', '#540912'),
-	// Placeholder = .dim-label: opacity $dim_label_opacity 0.55 of the entry text $text_color, _common.scss:225-228,341-344, _colors.scss:81
-	'placeholder' => array('rgba(0, 0, 0, 0.55)', 'rgba(255, 255, 255, 0.55)'),
-	// Scrollbar slider mix($fg_color, $bg_color, 60%) and trough $scrollbar_bg_color, _colors.scss:29-30 (computed)
-	'scrollbar' => array('#898989', '#a6a6a6'),
-	'scrollbar-trough' => array('#d4d4d4', '#2a2a2a'),
-	// Text colours on the view. Light: $green, yellow accent text optimised for $bg_color, $red (theme_vars.inc.php).
-	// Dark: accent text colours optimised for the dark $bg_color (common/accent-colors.scss.in:47-49, references.md):
-	// viridian (the green accent nearest to $green), yellow and red; the light ones fall to 2.5-3.2:1 on the dark view.
-	'text-success' => array('#0e8420', '#39ab76'),
-	'text-warning' => array('#a36600', '#cc8b00'),
-	'text-danger' => array('#c7162b', '#ff6276'),
-	'text-olive' => array('#4b8501', '#6aa831'),
-	// Grey status text: $slate (6.6:1 on white) / $silk (9.3:1 on the dark view), _palette.scss:4,10
-	'text-dim' => array('#5D5D5D', '#CCCCCC'),
+	// accent_color (text, links, focus): oklab(from #E95420 min(l, 0.5) / max(l, 0.85) a b), _colors.scss:25,88 (computed)
+	'accent-color' => array('#b71f00', '#ff9a6a'),
+	// destructive_color = oklab(from destructive_bg_color $red_3 / $red_4 ...), _colors.scss:12,26,83,89 (computed)
+	'destructive-color' => array('#c30000', '#ff938c'),
+	// Standalone text colours from success_bg_color $green_4 / $green_5, warning_bg_color $yellow_5 / #cd9309,
+	// error_bg_color $red_3 / $red_4, _colors.scss:16-29,84-93 (computed; 5.1:1 or more on the window and the card)
+	'text-success' => array('#007c3d', '#78e9ab'),
+	'text-warning' => array('#905400', '#ffc252'),
+	'text-danger' => array('#c30000', '#ff938c'),
+	// Grey status text: $dark_2 (6.6:1 on white), _palette.scss:42 / fg dimmed by --dim-opacity 55% on the dark card (resolved #a4a4a5, 5.0:1), _colors.scss:319
+	'text-dim' => array('#5e5c64', '#a4a4a5'),
+	// card_shade_color, _colors.scss:63,125
+	'card-shade' => array('rgb(0 0 6 / 7%)', 'rgb(0 0 6 / 36%)'),
+	// headerbar_shade_color, _colors.scss:44,106
+	'headerbar-shade' => array('rgb(0 0 6 / 12%)', 'rgb(0 0 6 / 36%)'),
+	// sidebar_border_color, _colors.scss:52,114
+	'sidebar-border' => array('rgb(0 0 6 / 7%)', 'rgb(0 0 6 / 36%)'),
+	// popover_bg_color, popover_fg_color, _colors.scss:70-71,132-133
+	'popover-bg' => array('#ffffff', '#36363a'),
+	'popover-fg' => array('rgb(0 0 6 / 80%)', '#ffffff'),
+	// dialog_bg_color, dialog_fg_color, _colors.scss:66-67,128-129
+	'dialog-bg' => array('#fafafb', '#36363a'),
+	'dialog-fg' => array('rgb(0 0 6 / 80%)', '#ffffff'),
+	// Card surface (lists, tab content, boxes): card_bg_color #ffffff / resolved #343437, _colors.scss:61,123
+	'card-bg' => array('#ffffff', '#343437'),
+	// $window_outline_color, dark dialogs only (light: none), _colors.scss:303, widgets/_dialogs.scss:82-83
+	'window-outline' => array('transparent', 'rgb(255 255 255 / 7%)'),
+	// Dimming behind dialogs: RGB(from shade_color r g b / calc(alpha * 2)), widgets/_dialogs.scss:72-74, shade_color _colors.scss:79,141
+	'dimming' => array('rgb(0 0 6 / 14%)', 'rgb(0 0 6 / 50%)'),
 );
 
 /**
@@ -337,86 +296,94 @@ $dolibuntuPrintTokens = static function (int $variant) use ($dolibuntuTokens): v
 	}
 };
 
-// Links: Yaru's visited colour only when the link colour is Yaru's (THEME_ELDY_TEXTLINK not customised)
+// Links: libadwaita's visited colour only when the link colour is Dolibuntu's (THEME_ELDY_TEXTLINK not customised)
 $dolibuntuLinkCustomised = $dolibuntuIsCustomised('THEME_ELDY_TEXTLINK', 'colortextlink');
+// Action buttons: drawn as libadwaita buttons unless their colour is customised (THEME_ELDY_BTNACTION / TEXTBTNACTION)
+$dolibuntuButActionCustomised = $dolibuntuIsCustomised('THEME_ELDY_BTNACTION', 'butactionbg') || $dolibuntuIsCustomised('THEME_ELDY_TEXTBTNACTION', 'textbutaction');
 
 /*
  * Status badges. eldy prints them from its own theme_vars colours (badges.inc.php, _createStatusBadgeCss()): the same
- * classes are printed again with the Yaru colours of theme_vars.inc.php, with eldy's structure (border-only statuses
- * '0', '1b', '3', '4b', '5', '7', '10'). eldy's colour-blind rules (body[class*="colorblind-"] .badge-statusX) are more
- * specific and keep winning. Text colours: white on the filled Yaru colours (>= 4.5:1, see theme_vars.inc.php), else a
- * token above: status => array(token of the text, token of the .font-status text in dark mode or '' to keep the colour).
+ * classes are printed again with the colours of theme_vars.inc.php, with eldy's structure (border-only statuses '0',
+ * '1b', '3', '4b', '5', '7', '10'). eldy's colour-blind rules (body[class*="colorblind-"] .badge-statusX) are more
+ * specific and keep winning. status => array(text colour: literal or token, token of the .font-status text in dark
+ * mode or '' to keep the badge colour). Dark text on light fills: warning_fg_color RGB(0 0 0 / 80%), _colors.scss:20,
+ * or window_fg_color RGB(0 0 6 / 80%); contrasts in theme_vars.inc.php.
  */
 $dolibuntuStatusText = array(
 	'0' => array('text-dim', ''),
-	'1' => array('#ffffff', 'text-warning'),
+	'1' => array('rgb(0 0 0 / 80%)', 'text-warning'),
 	'1b' => array('text-warning', 'text-warning'),
-	'2' => array('#ffffff', 'text-olive'),
-	'3' => array('text-warning', ''),
+	'2' => array('rgb(0 0 6 / 80%)', 'text-success'),
+	'3' => array('text-warning', 'text-warning'),
 	'4' => array('#ffffff', 'text-success'),
 	'4b' => array('text-success', 'text-success'),
 	'5' => array('text-dim', ''),
-	'6' => array('fg-light', ''),	// $silk badge: $inkstone text (6.8:1) in both variants
+	'6' => array('rgb(0 0 6 / 80%)', ''),
 	'7' => array('text-success', 'text-success'),
 	'8' => array('#ffffff', 'text-danger'),
-	'9' => array('text-dim-light', ''),	// $porcelain badge: $slate text (6.2:1) in both variants
-	'10' => array('text-dim', 'text-danger'),
-	'11' => array('#ffffff', 'text-success'),
+	'9' => array('rgb(0 0 6 / 80%)', ''),
+	'10' => array('text-danger', 'text-danger'),
+	'11' => array('rgb(0 0 6 / 80%)', ''),
 );
 $dolibuntuBorderOnly = array('0', '1b', '3', '4b', '5', '7', '10');	// eldy badges.inc.php $TBadgeBorderOnly
 
 /**
- * CSS value of a status text colour: a literal colour, or a token (with the two fixed light-only exceptions).
+ * CSS value of a status text colour: a literal colour, or a token name.
  *
  * @param string $text Colour or token name
  * @return string
  */
-$dolibuntuStatusColor = static function (string $text) use ($dolibuntuTokens): string {
-	if ($text === 'fg-light') {
-		return $dolibuntuTokens['fg'][0];
-	}
-	if ($text === 'text-dim-light') {
-		return $dolibuntuTokens['text-dim'][0];
-	}
-	return ($text !== '' && $text[0] === '#') ? $text : 'var(--dolibuntu-'.$text.')';
+$dolibuntuStatusColor = static function (string $text): string {
+	return ($text !== '' && ($text[0] === '#' || strpos($text, 'rgb(') === 0)) ? $text : 'var(--dolibuntu-'.$text.')';
 };
 
 ?>
 
-/* Yaru tokens without an eldy variable: light variant */
+/* ============================================================================================================== */
+/* Dolibuntu: libadwaita look with Ubuntu's orange accent                                                         */
+/* ============================================================================================================== */
+
+/* Colours, light variant */
 :root {
+<?php $dolibuntuPrintVars(0); ?>
 <?php $dolibuntuPrintTokens(0); ?>
-	/* Tooltips: transparentize(black, 0.2) with white text, _common.scss:4009-4020 */
-	--tooltipbgcolor: rgba(0, 0, 0, 0.8);
+	/* Tooltips: background RGB(0 0 6 / 80%), white text, widgets/_tooltip.scss:5-11 */
+	--tooltipbgcolor: rgb(0 0 6 / 80%);
 	--tooltipfontcolor: #ffffff;
-	/* eldy's secondary button colours (btn.inc.php): destructive-action and normal Yaru buttons */
-	--butactiondeletebg: var(--dolibuntu-destructive);
-	--butactioncancelbg: var(--dolibuntu-button);
-	/* Scrollbars: Yaru slider and trough, _common.scss:2407-2432 */
-	scrollbar-color: var(--dolibuntu-scrollbar) var(--dolibuntu-scrollbar-trough);
+	/* Scrollbars: slider color-mix(currentColor 20%) on a transparent trough, widgets/_scrolling.scss:6-19 */
+	scrollbar-color: color-mix(in srgb, currentColor 20%, transparent) transparent;
 }
 <?php
 if ($dolibuntuDarkMedia !== '') {
-	print "/* Yaru tokens: dark variant */\n";
-	print $dolibuntuDarkMedia." {\n:root {\n";
+	print "/* Colours, dark variant */\n";
+	print $dolibuntuDarkMedia." {\n";
+	print ":root {\n";
+	$dolibuntuPrintVars(1);
 	$dolibuntuPrintTokens(1);
-	print "\tcolor-scheme: dark;\t/* native controls (unchecked boxes, lists of <select>) drawn for a dark page */\n";
-	print "}\n}\n";
+	print "\tcolor-scheme: dark;\t/* native controls (check boxes, lists of <select>) drawn for a dark page */\n";
+	print "}\n";
+	// eldy sets body and button text to #bbb in dark mode: window_fg_color white, _colors.scss:96
+	print "body, button {\n\tcolor: rgb(255, 255, 255);\n}\n";
+	print "}\n";
 }
 ?>
 
-/* --- Status and badge colours: Yaru colours of theme_vars.inc.php (eldy prints its own, badges.inc.php) --- */
+/* --- Text selection: color-mix(accent_bg_color 30%), _common.scss:63-70 --- */
+::selection {
+	background-color: color-mix(in srgb, var(--dolibuntu-accent) 30%, transparent);
+}
+
+/* --- Status and badge colours (eldy prints its own, badges.inc.php) --- */
 <?php
 foreach ($dolibuntuStatusText as $dolibuntuStatus => $dolibuntuText) {
 	$dolibuntuStatus = (string) $dolibuntuStatus;	// PHP turns the keys '0'...'11' into integers
-	$dolibuntuBg = $dolibuntuCssColor($dolibuntuY('badgeStatus'.$dolibuntuStatus));
+	$dolibuntuBg = $dolibuntuCssColor($dolibuntuOwnVar('badgeStatus'.$dolibuntuStatus));
 	if ($dolibuntuBg === '') {
 		continue;
 	}
 	$dolibuntuSel = '.badge-status'.$dolibuntuStatus;
-	$dolibuntuTextColor = $dolibuntuStatusColor($dolibuntuText[0]);
 	print $dolibuntuSel.', '.$dolibuntuSel.':focus, '.$dolibuntuSel.":hover {\n";
-	print "\tcolor: ".$dolibuntuTextColor." !important;\n";
+	print "\tcolor: ".$dolibuntuStatusColor($dolibuntuText[0])." !important;\n";
 	if (in_array($dolibuntuStatus, $dolibuntuBorderOnly, true)) {
 		print "\tborder-color: ".$dolibuntuBg." !important;\n";
 	} else {
@@ -427,20 +394,18 @@ foreach ($dolibuntuStatusText as $dolibuntuStatus => $dolibuntuText) {
 	print '.font-status'.$dolibuntuStatus." {\n\tcolor: ".$dolibuntuBg." !important;\n}\n";
 }
 // Bootstrap-like badges (eldy: background from its theme_vars, hover darkened by 10 with eldy's colorDarker())
+$dolibuntuBadgeDarkText = array('warning' => 'rgb(0 0 0 / 80%)', 'light' => 'rgb(0 0 6 / 80%)');
 foreach (array('primary' => 'badgePrimary', 'secondary' => 'badgeSecondary', 'success' => 'badgeSuccess', 'danger' => 'badgeDanger', 'warning' => 'badgeWarning', 'info' => 'badgeInfo', 'light' => 'badgeLight', 'dark' => 'badgeDark') as $dolibuntuBadge => $dolibuntuVar) {
-	$dolibuntuBg = $dolibuntuCssColor($dolibuntuY($dolibuntuVar));
-	$dolibuntuBgHover = $dolibuntuCssColor(colorDarker($dolibuntuY($dolibuntuVar), 10));
+	$dolibuntuBg = $dolibuntuCssColor($dolibuntuOwnVar($dolibuntuVar));
+	$dolibuntuBgHover = $dolibuntuCssColor(colorDarker($dolibuntuOwnVar($dolibuntuVar), 10));
 	if ($dolibuntuBg === '' || $dolibuntuBgHover === '') {
 		continue;
 	}
-	print '.badge-'.$dolibuntuBadge.($dolibuntuBadge === 'secondary' ? ', .tabs .badge, .liste_titre .badge:not(.nochangebackground)' : '')." {\n\tbackground-color: ".$dolibuntuBg.";\n}\n";
-	print 'a.badge-'.$dolibuntuBadge.':focus, a.badge-'.$dolibuntuBadge.":hover {\n\tbackground-color: ".$dolibuntuBgHover.";\n";
-	if ($dolibuntuBadge === 'warning') {
-		print "\tcolor: #fff !important;\n";	// eldy darkens the text on hover; the Yaru warning badge carries white text
-	}
-	print "}\n";
+	$dolibuntuText = isset($dolibuntuBadgeDarkText[$dolibuntuBadge]) ? "\tcolor: ".$dolibuntuBadgeDarkText[$dolibuntuBadge]." !important;\n" : '';
+	print '.badge-'.$dolibuntuBadge.($dolibuntuBadge === 'secondary' ? ', .tabs .badge, .liste_titre .badge:not(.nochangebackground)' : '')." {\n\tbackground-color: ".$dolibuntuBg.";\n".$dolibuntuText."}\n";
+	print 'a.badge-'.$dolibuntuBadge.':focus, a.badge-'.$dolibuntuBadge.":hover {\n\tbackground-color: ".$dolibuntuBgHover.";\n".$dolibuntuText."}\n";
 }
-$dolibuntuBg = $dolibuntuCssColor($dolibuntuY('badgeStatus4'));
+$dolibuntuBg = $dolibuntuCssColor($dolibuntuOwnVar('badgeStatus4'));
 if ($dolibuntuBg !== '') {
 	print "td.amount.amountbadge, span.amount.amountbadge, div.amount.amountbadge, b.amount.amountbadge {\n\tbackground-color: ".$dolibuntuBg.";\n}\n";
 }
@@ -450,7 +415,7 @@ if ($dolibuntuBg !== '') {
 .text-danger, .pictoerror { color: var(--dolibuntu-text-danger); }
 <?php
 if ($dolibuntuDarkMedia !== '') {
-	// Dark: text colours of border-only badges and .font-statusX readable on the dark view
+	// Dark: text colours of .font-statusX readable on the dark surfaces
 	print $dolibuntuDarkMedia." {\n";
 	foreach ($dolibuntuStatusText as $dolibuntuStatus => $dolibuntuText) {
 		if ($dolibuntuText[1] !== '') {
@@ -461,82 +426,148 @@ if ($dolibuntuDarkMedia !== '') {
 }
 ?>
 
-/* --- Links: Yaru link states, _common.scss:1031-1059 --- */
+/* --- Links: $link_color = accent_color (the --colortextlink variable), hover HSL(from link h s*1.1 l*1.1), visited
+   color-mix(accent_color 80%, view_fg_color), widgets/_links.scss:1-18, _colors.scss:265-266. Dolibarr's links stay
+   without underline (eldy): dense lists and cards would be hard to read with every link underlined. --- */
 <?php if (!$dolibuntuLinkCustomised) { ?>
-/* Visited: $link_visited_color = darken($link_color, 10%) #871b01, _colors.scss:87-88 (computed). Light only: the dark
-   value (#f96228) gives 4.2:1 on hovered and checked rows, so dark visited links keep $link_color. */
-a:visited { color: #871b01; }
-<?php if ($dolibuntuDarkMedia !== '') { ?>
-<?php print $dolibuntuDarkMedia; ?> {
-	a:visited { color: var(--colortextlink); }
-}
-<?php } ?>
+a:visited { color: color-mix(in srgb, var(--dolibuntu-accent-color) 80%, var(--dolibuntu-fg)); }
+a:link:hover { color: hsl(from var(--colortextlink) h calc(s * 1.1) calc(l * 1.1)); }
 <?php } ?>
 
-/* --- Focus ring: focus-ring() mixin, 2px $focus_border_color, offset -2px (inward), _drawing.scss:12-25 --- */
+/* --- Focus ring: focus-ring() mixin, outline 2px $focus_border_color = color-mix(accent_color 50%), offset -2px
+   (inward), _drawing.scss:12-25, _colors.scss:307 --- */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
 [tabindex]:focus-visible, .button:focus-visible, .butAction:focus-visible, .butActionRefused:focus-visible {
-	outline: 2px solid var(--dolibuntu-focus);
+	outline: 2px solid color-mix(in srgb, var(--dolibuntu-accent-color) 50%, transparent);
 	outline-offset: -2px;
 }
-/* Entries show the ring whenever they have the focus (focus-ring($focus-state: 'focus-within'), _common.scss:331) */
+/* Entries show the ring whenever they have the focus (focus-ring($focus-state: ':focus-within'), widgets/_entries.scss:17) */
 input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not(.button):focus,
 select:focus, textarea:focus,
 .select2-container--focus .select2-selection, .select2-container--open .select2-selection {
-	outline: 2px solid var(--dolibuntu-focus) !important;
+	outline: 2px solid color-mix(in srgb, var(--dolibuntu-accent-color) 50%, transparent) !important;
 	outline-offset: -2px;
 }
-/* Coloured buttons: $alt_focus_border_color, _common.scss:748 */
-.butAction:focus-visible, .butActionDelete:focus-visible, .buttonDelete:focus-visible,
-#mainbody input.button:not(.buttongen):not(.bordertransp):focus-visible, #mainbody a.button:not(.buttongen):not(.bordertransp):focus-visible {
-	outline-color: var(--dolibuntu-alt-focus);
-}
 
-/* --- Check boxes and radio buttons: checked fill $checkradio_bg_color, _common.scss:2660-2680, _colors.scss:74 --- */
+/* --- Check boxes and radio buttons: checked fill accent_bg_color, widgets/_checks.scss:52-55 --- */
 input[type="checkbox"], input[type="radio"] {
-	accent-color: var(--dolibuntu-checkradio);
+	accent-color: var(--dolibuntu-accent);
 }
 
-/* --- Headerbar (top menu): bottom border 1px $alt_borders_color, _common.scss:1529-1534. Drawn as an inset line so
-   that the height of the top menu, which eldy uses for the sticky offsets, does not change. --- */
+/* --- Header bar (top menu): bottom line inset 0 -1px headerbar_shade_color, widgets/_header-bar.scss:5-7 (eldy's
+   height is kept: it is used for the sticky offsets) --- */
 #id-top {
-	box-shadow: inset 0 -1px 0 var(--dolibuntu-alt-borders);
+	border-bottom: none;
+	box-shadow: inset 0 -1px var(--dolibuntu-headerbar-shade);
 }
 <?php if ($dolibuntuDarkMedia !== '') { ?>
 <?php print $dolibuntuDarkMedia; ?> {
-	.side-nav-vert { border-bottom: none; }	/* eldy's #888 line in dark mode, replaced by the headerbar border */
+	.side-nav-vert { border-bottom: none; }	/* eldy's #888 line in dark mode, replaced by the header bar line */
 }
 <?php } ?>
-/* Selected top-menu entry: eldy's white triangle becomes the Yaru notebook tab indicator, a 3px inset line in
-   $selected_bg_color (hover: $borders_color), _common.scss:2177-2180, as menubar > item:selected (:2125-2135) */
+/* Top-menu entries = flat buttons of a header bar (view switcher): radius $button_radius 9px, hover $hover_color
+   color-mix(currentColor 7%), selected $selected_color color-mix(currentColor 10%), widgets/_buttons.scss:233-260,
+   widgets/_toolbars.scss:1-8, _common.scss:8, _colors.scss:268-271. The button is drawn by li::after (eldy's triangle
+   under the entry), inset in the bar like the header bar padding 6px 7px 7px, widgets/_header-bar.scss:21-22. */
 li.tmenusel::after, li.tmenu:hover::after {
-	left: 0;
-	width: 100%;
-	height: 3px;
+	top: 6px;
+	bottom: 7px;
+	left: 2px;
+	right: 2px;
+	width: auto;
+	height: auto;
 	border: none;
-	background-color: var(--dolibuntu-borders);
+	border-radius: 9px;
+	z-index: -1;	/* behind the entry: the entry is its own stacking context (below) */
+	color: var(--colortextbackhmenu);
+	background-color: color-mix(in srgb, currentColor 7%, transparent);
 }
 li.tmenusel::after {
-	background-color: var(--dolibuntu-accent);
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+li.tmenu, li.tmenusel {
+	isolation: isolate;
+}
+li.tmenusel:hover::after {
+	background-color: color-mix(in srgb, currentColor 13%, transparent);	/* $selected_hover_color, _colors.scss:271 */
 }
 
-/* --- Sidebar (left menu): border-right 1px $borders_color, no shadow, _common.scss:3738-3752; separators between
-   blocks: separator colour; hovered row: .navigation-sidebar > row:hover with radius $menu_margin 8px,
-   _common.scss:3805-3820 (Dolibarr marks no selected left-menu entry, so the selected row style has no use) --- */
+/* --- Sidebar (left menu): end border inset 1px sidebar_border_color, widgets/_sidebars.scss:21-29; rows of the
+   navigation sidebar: radius $menu_radius 9px, margin 0 $menu_margin (6px) 2px, hover $hover_color, widgets/_sidebars.scss:126-127,189-194
+   (the bottom margin and the 36px row height are left to eldy: Dolibarr's menu entries are denser) --- */
 .side-nav {
-	border-color: var(--dolibuntu-borders);	/* eldy draws only the end side (right, left in RTL) and the bottom */
-	box-shadow: none;
+	border: none;
+	box-shadow: inset -1px 0 var(--dolibuntu-sidebar-border);
 }
-div.blockvmenupair, div.blockvmenuimpair, div.blockvmenubookmarks, div.blockvmenuend {
-	border-bottom-color: var(--dolibuntu-separator);
+.side-nav:dir(rtl) {
+	box-shadow: inset 1px 0 var(--dolibuntu-sidebar-border);
+}
+div.blockvmenupair, div.blockvmenuimpair, div.blockvmenubookmarks, div.blockvmenuend, div.blockvmenufirst, div.blockvmenulast {
+	border: none !important;
+	background: transparent;
+}
+.vmenu div.menu_titre, .vmenu div.menu_contenu {
+	margin-left: 6px;
+	margin-right: 6px;
+	border-radius: 9px;
+	transition: background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .vmenu div.menu_titre:hover, .vmenu div.menu_contenu:hover {
-	background-color: var(--dolibuntu-menu-hover);
-	border-radius: 8px;
+	background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
+.vmenu div.menu_titre:active, .vmenu div.menu_contenu:active {
+	background-color: color-mix(in srgb, currentColor 16%, transparent);	/* $active_color, _colors.scss:269 */
+}
+/* Block titles = sidebar headings: .heading font-weight 700, widgets/_labels.scss:55-57 */
+.vmenu div.menu_titre a.vmenu, .vmenu div.menu_titre span.vmenu {
+	font-weight: 700;
 }
 
-/* --- Lists: row separators = tree/column-view lines (--colortopbordertitle1, see the colours above) instead of eldy's
-   #f0f0f0, _common.scss:1755,3334-3337 --- */
+/* --- Cards: card, radius $card_radius 12px, background card_bg_color, shadow, widgets/_misc.scss:201-208,
+   _common.scss:9. Used for the content of tabs (tabBar), the info boxes and, outside tabs, the list tables
+   (boxed lists, widgets/_lists.scss:520-554): the card ends with the last row. --- */
+div.tabBar, .info-box, div.boxstats,
+:is(div.div-table-responsive, div.div-table-responsive-no-min, div.box) > table:is(.liste, .noborder):not(.tabBar *),
+div.liste_titre_bydiv:not(.tabBar *) {
+	background-color: var(--dolibuntu-card-bg);
+	border-radius: 12px;
+	box-shadow: 0 0 0 1px rgb(0 0 6 / 3%), 0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%);
+}
+:is(div.div-table-responsive, div.div-table-responsive-no-min, div.box) > table:is(.liste, .noborder):not(.tabBar *) {
+	border-collapse: separate;
+	border-spacing: 0;
+	overflow: hidden;	/* rounded corners over the first and last rows */
+}
+/* Filter bar above a list: top of the card, the table continues it (eldy draws them the same way) */
+div.liste_titre_bydiv:not(.tabBar *) {
+	border: none;
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+div.liste_titre_bydiv ~ :is(div.div-table-responsive, div.div-table-responsive-no-min) > table:not(.tabBar *) {
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+/* The table wrappers scroll horizontally, which clips the card shadow: room for it inside, same outer size */
+:is(div.div-table-responsive, div.div-table-responsive-no-min):not(.tabBar *) {
+	padding: 1px 8px 8px;
+	margin: -1px -8px -8px;
+}
+div.tabBar {
+	border: none;
+	padding-left: 12px;
+	padding-right: 12px;
+	padding-top: 12px;
+}
+div.tabBar.tabBarNoTop {
+	padding-top: 12px;
+}
+div.tabBarWithBottom {
+	border-bottom: none;
+}
+
+/* --- Lists = boxed lists: rows separated by 1px card_shade_color (--colortopbordertitle1), hover
+   color-mix(currentColor 3%) (--colorbacklinepairhover), widgets/_lists.scss:343-356 --- */
 .noborder > tbody > tr:nth-child(even):not(:last-of-type) td:not(.liste_titre),
 .liste > tbody > tr:nth-child(even):not(:last-of-type) td:not(.liste_titre),
 .noborder .oddeven.tagtr:nth-child(even):not(:last-of-type) .tagtd:not(.liste_titre),
@@ -545,100 +576,158 @@ div.blockvmenupair, div.blockvmenuimpair, div.blockvmenubookmarks, div.blockvmen
 .noborder .oddeven.tagtr:nth-child(odd):not(:last-child) .tagtd:not(.liste_titre),
 div.tabBar .fichecenter table.border>tbody>tr>td,
 div.tabBar .fichecenter div.border div div.tagtd, div.tabBar div.border div div.tagtd {
-	border-bottom-color: var(--colortopbordertitle1);	/* eldy: #E0E0E0 on the field lines of cards */
+	border-bottom-color: var(--colortopbordertitle1);
 }
-/* Second-level list title: eldy paints it with the top-menu colour and white text; text follows the headerbar */
+table.liste, table.noborder {
+	border-top: none;
+	border-bottom: none;
+}
+/* Column titles = column view header: .caption-heading (bold, 82%) with currentColor 40%, widgets/_column-view.scss:11-30,
+   widgets/_labels.scss:64-67. Kept at eldy's size and in the full text colour: 40% gives 2.5:1, under the 4.5:1 that
+   sortable titles (links) need. */
+tr.liste_titre th, tr.liste_titre td, tr.liste_titre_sel th, tr.liste_titre_sel td {
+	font-weight: 700;
+	border-bottom: 1px solid var(--colortopbordertitle1) !important;
+}
+tr.liste_titre th a, tr.liste_titre_sel th a {
+	font-weight: 700 !important;	/* eldy: th a { font-weight: normal !important } */
+}
+tr.liste_titre th.liste_titre:not(.maxwidthsearch), tr.liste_titre td.liste_titre:not(.maxwidthsearch),
+tr.liste_titre th.liste_titre_sel:not(.maxwidthsearch), tr.liste_titre td.liste_titre_sel:not(.maxwidthsearch) {
+	opacity: 1;
+}
+tr.liste_titre_filter td, tr.liste_titre_filter th {
+	border-bottom: 1px solid var(--colortopbordertitle1) !important;
+}
+/* Second-level list title: eldy paints it with the top-menu colour and white text; text follows the header bar */
 .liste_titre2 {
 	color: var(--colortextbackhmenu);
 }
 hr {
-	border-top-color: var(--dolibuntu-separator);
+	border-top-color: var(--colortopbordertitle1);
 }
 fieldset {
-	border-color: var(--dolibuntu-borders) !important;
+	border-color: color-mix(in srgb, currentColor 15%, transparent) !important;	/* $border_color, _colors.scss:263 */
+	border-radius: 12px;
 }
 
-/* --- Placeholders: .dim-label of the entry text, _common.scss:225-228,341-344 --- */
+/* --- Page titles: .title-4, font-weight 700, size 118%, widgets/_labels.scss:50-53 --- */
+div.titre, .titre.inline-block {
+	font-weight: 700;
+}
+
+/* --- Placeholders: .dimmed (opacity --dim-opacity 55%), widgets/_entries.scss:20-22, widgets/_labels.scss:13-15 --- */
 .placeholder, select.placeholder, ::placeholder {
-	color: var(--dolibuntu-placeholder);
+	color: color-mix(in srgb, currentColor 55%, transparent);
 }
 ::-webkit-input-placeholder {	/* separate rule: a browser that does not know this selector drops the whole rule */
-	color: var(--dolibuntu-placeholder);
+	color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
-/* --- Entries (inputs, selects, text areas, select2): Yaru entry, _common.scss:319-331, _drawing.scss:53-57:
-   border 1px $borders_color on every side, radius $button_radius 6px, background $base_color (--inputbackgroundcolor);
-   focus = the ring above, the border keeps its colour. eldy's heights and paddings are kept (list filters are dense).
-   Only with the setting "border on input fields" (THEME_SHOW_BORDER_ON_INPUT, on by default since Dolibarr 25): when
-   it is off, eldy's underlined fields stay. --- */
+/* --- Entries (inputs, selects, text areas, select2): libadwaita entry, widgets/_entries.scss:3-17: min-height 34px,
+   padding 0 9px, radius $button_radius 9px, fill color-mix(currentColor 10%) (--inputbackgroundcolor), no border;
+   focus = the ring above. List filters (dense rows) keep eldy's height. Only with the setting "border on input fields"
+   (THEME_SHOW_BORDER_ON_INPUT, on by default since Dolibarr 25): when it is off, eldy's underlined fields stay. --- */
 <?php if (getDolGlobalString('THEME_SHOW_BORDER_ON_INPUT')) { ?>
-input:where(:not([type="checkbox"]):not([type="radio"]):not([type="image"])), input.flat:where(:not([type="checkbox"]):not([type="radio"])),
+input:where(:not([type="checkbox"]):not([type="radio"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not(.button)),
+input.flat:where(:not([type="checkbox"]):not([type="radio"])),
 textarea, textarea.flat, form.flat select, select, select.flat, .dataTables_length label select {
 	border: 1px solid var(--inputbordercolor);
-	border-radius: 6px;
+	border-radius: 9px;
+	background-color: var(--inputbackgroundcolor);
+}
+div.tabBar input:where(:not([type="checkbox"]):not([type="radio"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not(.button)),
+div.tabBar select, div.fiche > form > table.border input:where([type="text"], [type="email"], [type="url"], [type="tel"], [type="number"], [type="password"]),
+div.fiche > form > table.border select {
+	min-height: 34px;
+	padding-left: 9px;
+	padding-right: 9px;
+	box-sizing: border-box;
 }
 .liste_titre input:not(#search_component_params_input):not(.select2-search__field):not(.value-input):not(#dateone), .liste_titre select {
 	border-width: 1px !important;
 	border-color: var(--inputbordercolor) !important;
+	border-radius: 9px;
+	background-color: var(--inputbackgroundcolor);
 }
 /* eldy's focus rule (border-bottom #666, square bottom corners) has an id in its :not(): :is(*, #d#d) outranks it */
 input:not(.button):not([type="submit"]):not([type="button"]):focus:is(*, #dolibuntu#dolibuntu), select:focus:is(*, #dolibuntu#dolibuntu), textarea:focus:is(*, #dolibuntu#dolibuntu),
 .select2-container--focus span.selection span.select2-selection:is(*, #dolibuntu#dolibuntu) {
 	border-color: var(--inputbordercolor) !important;
-	border-radius: 6px !important;
+	border-radius: 9px !important;
 }
 .select2-container--default .select2-selection--single:not(.selectwidget),
 .select2-container--default .select2-selection--multiple,
 .liste_titre .select2-container--default .select2-selection--single:not(.selectwidget),
 .liste_titre .select2-container--default .select2-selection--multiple {
 	border: 1px solid var(--inputbordercolor);
-	border-radius: 6px;
+	border-radius: 9px;
+	background-color: var(--inputbackgroundcolor);
 }
 .select2-container--focus span.select2-selection.select2-selection--single {
 	border-bottom-color: var(--inputbordercolor) !important;
 }
-/* Open select2: square corners on the side of its list, as in select2's own theme */
-.select2-container--open.select2-container--below .select2-selection {
-	border-bottom-left-radius: 0 !important;
-	border-bottom-right-radius: 0 !important;
-}
-.select2-container--open.select2-container--above .select2-selection {
-	border-top-left-radius: 0 !important;
-	border-top-right-radius: 0 !important;
-}
 <?php } ?>
 textarea {
-	border-radius: 6px;
+	border-radius: 9px;
 }
-/* select2 list: popover menu colours, $menu_color with a $borders_color border, hovered option = popover.menu
-   modelbutton:selected, $menu_selected_color with $text_color, _common.scss:2101-2110 */
+/* Disabled entries: filter Opacity(--disabled-opacity), widgets/_entries.scss:40 */
+input:disabled, select:disabled, textarea:disabled {
+	opacity: 0.5;
+}
+
+/* --- Popover lists of select2 and jQuery UI autocomplete: popover menu, popover_bg_color, radius $popover_radius 15px,
+   shadow, padding 8px; options = modelbutton, min-height 32px, radius $menu_radius 9px, hover $selected_color,
+   widgets/_popovers.scss:10-20, widgets/_menus.scss:134-144, _common.scss:10-13 --- */
 .select2-dropdown {
-	background-color: var(--dolibuntu-menu);
-	border-color: var(--dolibuntu-borders);
+	background-color: var(--dolibuntu-popover-bg);
+	color: var(--dolibuntu-popover-fg);
+	border: none !important;
+	border-radius: 15px !important;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
+	padding: 8px;
+	overflow: hidden;
+}
+.select2-results__option {
+	border-radius: 9px;
 }
 .select2-container--default .select2-results__option--highlighted[aria-selected],
 .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
-	background-color: var(--dolibuntu-menu-selected);
-	color: var(--colortext);
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+	color: inherit;
 }
 .select2-container--default .select2-results__option--highlighted[aria-selected] span {
 	color: inherit !important;
 }
+.select2-container--default .select2-search--dropdown .select2-search__field {
+	border: 1px solid var(--inputbordercolor);
+	border-radius: 9px;
+	background-color: var(--inputbackgroundcolor);
+}
 
-/* --- Buttons: Yaru button, _common.scss:536-544, text-button padding 16px (:623-626), min-height 24px + 2 x 4px +
-   2 x 1px border = 34px, radius $button_radius 6px, transition $button_transition (:5,10); labels are neither bold nor
-   upper case; no shadow (_drawing.scss:136-161). Colours: _drawing.scss button(). --- */
+/* --- Buttons: libadwaita button, widgets/_buttons.scss:17-60: min-height 24px + padding 5px, text buttons 17px on the
+   sides (:69-72), radius $button_radius 9px, bold, no border; fill color-mix(currentColor 10%), hover 15%, active 30%;
+   transition $button_transition, _common.scss:6-7. --- */
+<?php if (!$dolibuntuButActionCustomised) { ?>
 .butAction.butAction, .butActionRefused.butActionRefused, .butActionDelete.butActionDelete,
+<?php } else { ?>
+.butActionRefused.butActionRefused, .butActionDelete.butActionDelete,
+<?php } ?>
 .button:not(.bordertransp):not(.buttonpayment), .buttonCancel:not(.bordertransp):not(.buttonpayment), .buttonDelete:not(.bordertransp):not(.buttonpayment) {
 	box-sizing: border-box;
 	min-height: 34px;
 	line-height: 24px;
-	padding: 4px 16px;
-	border: 1px solid var(--dolibuntu-borders);
-	border-radius: 6px;
+	padding: 5px 17px;
+	border: none !important;
+	border-radius: 9px;
 	text-transform: none !important;
-	font-weight: normal !important;
-	transition: all 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	font-weight: 700 !important;
+	box-shadow: none !important;
+	transition: background 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+/* eldy rounds the form buttons with an id selector (#mainbody input.button: 4px) */
+#mainbody input.button:not(.buttongen):not(.bordertransp), #mainbody a.button:not(.buttongen):not(.bordertransp) {
+	border-radius: 9px;
 }
 .valuefield .button, .valuefieldcreate .button, .refidno .button, th .button, .button.smallpaddingimp, .buttongen {
 	min-height: 0;
@@ -648,161 +737,240 @@ textarea {
 .butAction .textbutton, .butAction .textbutton::before {
 	vertical-align: top;
 }
-/* Normal button: bg lighten($c, 2%), border $borders_color, text $fg_color; hover darken($c, 2%), active darken($c, 14%) */
-.button:not(.bordertransp):not(.buttonpayment), .buttonCancel:not(.bordertransp):not(.buttonpayment),
-.button.button-cancel:not(.buttongen) {
-	background: var(--dolibuntu-button) !important;
+/* Normal buttons: card actions (.butAction), cancel buttons. GNOME applications show one suggested action at most: the
+   card actions of Dolibarr are normal buttons, the submit button of a form is the suggested action. */
+<?php if (!$dolibuntuButActionCustomised) { ?>
+.butAction.butAction, .dropdown-holder > .butAction.butAction,
+<?php } ?>
+.button.button-cancel:not(.buttongen), .buttonCancel:not(.bordertransp):not(.buttonpayment), input.button.button-cancel {
+	background: color-mix(in srgb, currentColor 10%, transparent) !important;
 	color: var(--dolibuntu-fg) !important;
-	border: 1px solid var(--dolibuntu-borders);
 }
-.button:hover:not(.nohover), .button.button-cancel:hover:not(.buttongen), input.button:hover {
-	background: var(--dolibuntu-button-hover) !important;
-	box-shadow: none;
+<?php if (!$dolibuntuButActionCustomised) { ?>
+.butAction.butAction:hover, .dropdown-holder.open > .butAction.butAction,
+<?php } ?>
+.button.button-cancel:not(.buttongen):hover, .buttonCancel:not(.bordertransp):not(.buttonpayment):hover {
+	background: color-mix(in srgb, currentColor 15%, transparent) !important;
 }
-.button:active:not(.nohover), .button.button-cancel:active:not(.buttongen) {
-	background: var(--dolibuntu-button-active) !important;
+<?php if (!$dolibuntuButActionCustomised) { ?>
+.butAction.butAction:active,
+<?php } ?>
+.button.button-cancel:not(.buttongen):active, .buttonCancel:not(.bordertransp):not(.buttonpayment):active {
+	background: color-mix(in srgb, currentColor 30%, transparent) !important;
 }
-.button:focus, .buttonDelete:focus {
-	box-shadow: none;
-}
-/* Action buttons (.butAction, main form buttons): eldy's --butactionbg (Yaru accent, or THEME_ELDY_BTNACTION) drawn as a
-   Yaru coloured button with --textbutaction: border darken($c, 20%), hover darken($c, 2%) with border darken($c, 15%),
-   active darken($c, 14% / 9%), _drawing.scss:113-161 (relative colours give SCSS darken() exactly). The colour is used
-   as is, without Yaru's lighten($c, 2%), and hover uses the light rule in dark mode too: both would bring white text
-   under 4.5:1 (4.2 and 4.0:1). */
-.butAction.butAction, #mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel), #mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel) {
+/* Suggested action (submit buttons): accent_bg_color (--butactionbg) with accent_fg_color, hover background-image
+   color-mix(currentColor 10%), active RGB(0 0 6 / 20%), widgets/_buttons.scss:155-178,220-227 */
+.button:not(.bordertransp):not(.buttonpayment):not(.button-cancel):not(.buttonDelete):not(.buttongen),
+#mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel),
+#mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel) {
 	background: var(--butactionbg) !important;
 	color: var(--textbutaction) !important;
-	border: 1px solid hsl(from var(--butactionbg) h s calc(l - 20));
 }
-.butAction.butAction:hover, .dropdown-holder.open > .butAction.butAction,
-#mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):hover, #mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel):hover {
-	background: hsl(from var(--butactionbg) h s calc(l - 2)) !important;
-	border-color: hsl(from var(--butactionbg) h s calc(l - 15));
-	box-shadow: none;
+.button:not(.bordertransp):not(.buttonpayment):not(.button-cancel):not(.buttonDelete):not(.buttongen):hover,
+#mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):hover,
+#mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel):hover {
+	background: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent)), var(--butactionbg) !important;
 }
-.butAction.butAction:active, #mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):active {
-	background: hsl(from var(--butactionbg) h s calc(l - 14)) !important;
+.button:not(.bordertransp):not(.buttonpayment):not(.button-cancel):not(.buttonDelete):not(.buttongen):active,
+#mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):active,
+#mainbody a.button:not(.buttongen):not(.bordertransp):not(.button-cancel):active {
+	background: linear-gradient(rgb(0 0 6 / 20%), rgb(0 0 6 / 20%)), var(--butactionbg) !important;
 }
-.butAction.butActionDanger:hover {
-	box-shadow: none;
-}
-/* Destructive action (delete buttons): destructive-action with white text (5.5:1 / 7.4:1) */
-.butActionDelete.butActionDelete, .butActionDelete:link, .butActionDelete:visited, .butActionDelete:hover, .butActionDelete:active,
+/* Destructive action (delete buttons): text destructive_color, fill color-mix(currentColor 15%), hover 20%, active 35%,
+   widgets/_buttons.scss:10-12,183-196 */
+.butActionDelete.butActionDelete, .butActionDelete:link, .butActionDelete:visited,
 .buttonDelete:not(.bordertransp):not(.buttonpayment), .butActionDanger, .butActionDanger:link, .butActionDanger:visited, .buttonDanger {
-	background: var(--dolibuntu-destructive) !important;
-	color: #ffffff !important;
-	border: 1px solid var(--dolibuntu-destructive-border);
+	background: color-mix(in srgb, currentColor 15%, transparent) !important;
+	color: var(--dolibuntu-destructive-color) !important;
 }
 .butActionDelete.butActionDelete:hover, .buttonDelete:hover:not(.nohover), .butActionDanger.butActionDanger:hover {
-	background: var(--dolibuntu-destructive-hover) !important;
-	border-color: var(--dolibuntu-destructive-border-hover);
+	background: color-mix(in srgb, currentColor 20%, transparent) !important;
 	box-shadow: none;
 }
 .butActionDelete.butActionDelete:active, .buttonDelete:active, .butActionDanger.butActionDanger:active {
-	background: var(--dolibuntu-destructive-active) !important;
+	background: color-mix(in srgb, currentColor 35%, transparent) !important;
 }
-/* Refused action: insensitive button, $insensitive_bg_color / $insensitive_fg_color / $borders_color, _drawing.scss:163-170 */
+/* Refused action: disabled button, filter Opacity(--disabled-opacity 50%), widgets/_buttons.scss:58-59 */
 .butActionRefused.butActionRefused, .butActionNewRefused {
-	background: var(--inputbackgroundcolordisabled);
-	color: var(--inputcolordisabled) !important;
-	border-color: var(--dolibuntu-borders);
-	opacity: 1;
+	background: color-mix(in srgb, currentColor 10%, transparent) !important;
+	color: var(--dolibuntu-fg) !important;
+	opacity: 0.5;
 }
 .butActionNewRefused {
-	background: none;
+	background: none !important;
 }
-/* Title buttons (view modes, "new"): flat buttons, outlined like a Yaru button when selected or hovered */
-a.btnTitle.btnTitleSelected, .btnTitle:hover, a.btnTitle:hover {
-	border-color: var(--dolibuntu-borders);
-	border-radius: 6px;
+/* Title buttons (view modes, "new"): flat buttons, hover $hover_color, selected $selected_color, widgets/_buttons.scss:233-260 */
+a.btnTitle, .btnTitle {
+	border: none !important;
+	border-radius: 9px;
 }
-<?php if ($dolibuntuDarkMedia !== '') { ?>
-<?php print $dolibuntuDarkMedia; ?> {
-	.butAction.butAction:active, #mainbody input.button:not(.buttongen):not(.bordertransp):not(.button-cancel):active {
-		background: hsl(from var(--butactionbg) h s calc(l - 9)) !important;
-	}
-	:root {
-		--butactiondeletebg: var(--dolibuntu-destructive);
-		--butactioncancelbg: var(--dolibuntu-button);
-	}
+/* (currentColor of libadwaita = the text colour of the button: eldy colours these buttons with the link colour) */
+.btnTitle:hover, a.btnTitle:hover {
+	background-color: color-mix(in srgb, var(--dolibuntu-fg) 7%, transparent);
 }
-<?php } ?>
+a.btnTitle.btnTitleSelected {
+	background-color: color-mix(in srgb, var(--dolibuntu-fg) 10%, transparent);
+}
+/* Pagination: flat buttons */
+.pagination li a, .pagination li span {
+	border: none !important;
+	border-radius: 9px;
+}
+.pagination li a:hover {
+	background-color: color-mix(in srgb, var(--dolibuntu-fg) 7%, transparent);
+}
+.pagination li .active, .pagination li.pagination .active {
+	background-color: color-mix(in srgb, var(--dolibuntu-fg) 10%, transparent);
+}
 
-/* --- Tabs: Yaru notebook tabs, _common.scss:2161-2180,2284-2320: text $fg_color, checked tab underlined 3px with
-   $selected_bg_color, hovered tab underlined 3px with $borders_color --- */
+/* --- Tabs = view switcher: flat toggle buttons, padding 2px 12px, radius $button_radius 9px, text in the window colour,
+   hover $hover_color, checked $selected_color, widgets/_view-switcher.scss:1-27, widgets/_buttons.scss:233-260.
+   eldy's underline of the active tab is removed. --- */
+div.tabs {
+	margin-bottom: 6px;
+}
+div.tab.tabactive, div.tab.tabunactive {
+	border: none !important;
+	border-radius: 9px;
+	transition: background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+div.tab.tabactive {
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+div.tab.tabactive:hover {
+	background-color: color-mix(in srgb, currentColor 13%, transparent);
+}
+div.tab.tabunactive:hover {
+	background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
 a.tabunactive, div.tabunactive a.tab:link, div.tabunactive a.tab:visited, div.tabactive a.tab:link, div.tabactive a.tab:visited {
 	color: var(--dolibuntu-fg) !important;
 }
 .tabactive, a.tab#active {
-	border-bottom: 3px solid var(--dolibuntu-accent) !important;
+	border-bottom: none !important;
 }
-div.tabunactive:hover {
-	box-shadow: inset 0 -3px 0 var(--dolibuntu-borders);
+a.tab:link, a.tab:visited, a.tab:hover, a.tab#active {
+	padding: 8px 12px;
+	margin: 0;
+	font-weight: 700 !important;
 }
 
-/* --- Popovers and menus (top-menu dropdowns): popover.background > contents, _common.scss:1949-1972 ($menu_color,
-   1px border, shadow 0 1px 2px transparentize(black, 0.7), radius $popover_radius 15px); items = popover.menu
-   modelbutton, _common.scss:2101-2110 (radius $menu_margin 8px, hover $menu_selected_color with $text_color) --- */
+/* --- Popovers (top-menu dropdowns, user and bookmark menus): popover, popover_bg_color, radius $popover_radius 15px,
+   shadow, widgets/_popovers.scss:10-20; items = modelbutton, radius $menu_radius 9px, min-height 32px, padding 0 12px,
+   hover $selected_color, widgets/_menus.scss:134-144 --- */
 .dropdown-menu, .dropdown-search, .dropdown-bookmark, .dropdown-quickadd {
-	background-color: var(--dolibuntu-menu);
-	border: 1px solid var(--dolibuntu-popover-border);
+	background-color: var(--dolibuntu-popover-bg);
+	color: var(--dolibuntu-popover-fg);
+	border: none !important;
 	border-radius: 15px !important;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
 }
 .dropdown-item {
-	border-radius: 8px;
+	border-radius: 9px;
+	min-height: 32px;
 }
-/* User and bookmark menus: header, body and footer on the popover background, separated by the popover separator;
-   footer buttons = normal Yaru buttons; links in eldy's PHP link colour = the Yaru link colour */
 .dropdown-menu > .user-header, .dropdown-menu > .user-footer, .dropdown-menu > .bookmark-footer {
 	background: transparent;
-	color: var(--colortext);
+	color: inherit;
 }
 .dropdown-menu > .user-footer, .dropdown-menu > .bookmark-footer, .dropdown-menu > .user-body, .dropdown-body {
-	border-top-color: var(--dolibuntu-popover-separator);
-	border-bottom-color: var(--dolibuntu-popover-separator);
+	border-top-color: color-mix(in srgb, currentColor 15%, transparent);
+	border-bottom-color: color-mix(in srgb, currentColor 15%, transparent);
 }
+/* Footer buttons of the user menu = libadwaita buttons */
 .user-footer .button-top-menu-dropdown {
-	background-color: var(--dolibuntu-button);
-	border-color: var(--dolibuntu-borders);
-	color: var(--dolibuntu-fg);
-	border-radius: 6px;
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+	border: none;
+	color: inherit;
+	border-radius: 9px;
+	font-weight: 700;
 }
 .user-footer .button-top-menu-dropdown:hover {
-	background-color: var(--dolibuntu-button-hover);
+	background-color: color-mix(in srgb, currentColor 15%, transparent);
 }
 .dropdown-menu a.top-menu-dropdown-link {
 	color: var(--colortextlink) !important;
 }
 .dropdown-item.active, .dropdown-item:hover, .dropdown-item:hover span::before, .dropdown-item:focus, .dropdown-item:focus span::before {
-	background: var(--dolibuntu-menu-selected);
-	color: var(--colortext) !important;
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	color: inherit !important;
 }
 
-/* --- jQuery UI: highlighted = $menu_selected_color (eldy's --colorbacktitle1), active/selected (date picker day,
-   autocomplete item) = %selected_items, accent with white text (_common.scss:4302-4310), with the accent optimised
-   for white text (4.5:1 / 4.8:1) instead of #E95420 (3.6:1) --- */
-.ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active, a.ui-button:active, .ui-button:active, .ui-button.ui-state-active:hover {
+/* --- jQuery UI: menus and autocomplete = popover menus (above); highlighted item $selected_color; selected day of the
+   date picker and active items = accent_bg_color with white text; dialogs = AdwDialog sheet: dialog_bg_color, radius
+   $dialog_radius 15px, shadow and outline, widgets/_dialogs.scss:76-83, _common.scss:14 --- */
+.ui-menu, ul.ui-autocomplete {
+	background-color: var(--dolibuntu-popover-bg) !important;
+	color: var(--dolibuntu-popover-fg);
+	border: none !important;
+	border-radius: 15px;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
+	padding: 8px;
+}
+.ui-menu .ui-menu-item-wrapper {
+	border-radius: 9px;
+}
+.ui-menu .ui-state-active, .ui-menu .ui-state-focus, .ui-autocomplete .ui-state-active {
+	background: color-mix(in srgb, currentColor 10%, transparent) !important;
+	border-color: transparent !important;
+	color: inherit !important;
+}
+.ui-state-active:not(.ui-menu-item-wrapper), .ui-widget-content .ui-state-active:not(.ui-menu-item-wrapper), .ui-widget-header .ui-state-active, a.ui-button:active, .ui-button:active, .ui-button.ui-state-active:hover {
 	background: var(--dolibuntu-accent-bg);
 	border-color: var(--dolibuntu-accent-bg);
 	color: #ffffff !important;
 }
+/* :is(*, #dolibuntu) outranks eldy's dialog rules (up to 7 classes) without !important */
+.ui-dialog:is(*, #dolibuntu) {
+	background: var(--dolibuntu-dialog-bg) !important;
+	color: var(--dolibuntu-dialog-fg);
+	border: none !important;
+	border-radius: 15px;
+	box-shadow: 0 0 14px 2px rgb(0 0 6 / 3%), 0 0 5px 2px rgb(0 0 6 / 10%), 0 0 0 1px rgb(0 0 0 / 5%);
+	outline: 1px solid var(--dolibuntu-window-outline);
+	outline-offset: -1px;
+	overflow: hidden;
+}
+.ui-widget-overlay {
+	background: var(--dolibuntu-dimming);
+	opacity: 1;
+}
+.ui-dialog .ui-dialog-titlebar {
+	background: transparent;
+	border: none;
+	color: inherit;
+}
+.ui-dialog .ui-dialog-buttonpane {
+	background: transparent;
+	border-top: none;
+}
+/* The content and the button area take the dialog surface (eldy gives every .ui-widget-content the page colour) */
+.ui-dialog .ui-dialog-content.ui-widget-content, .ui-dialog .ui-dialog-buttonpane.ui-widget-content {
+	background: transparent !important;
+	color: inherit !important;
+}
+.ui-dialog .ui-dialog-buttonpane button {
+	border: none;
+	border-radius: 9px;
+	font-weight: 700;
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	color: inherit;
+	padding: 5px 17px;
+	min-height: 34px;
+}
+.ui-dialog .ui-dialog-buttonpane button:hover {
+	background: color-mix(in srgb, currentColor 15%, transparent);
+}
 
-/* --- Tooltips: Yaru tooltip, _common.scss:4009-4024 (colours in the variables above; border $tooltip_borders_color,
-   radius $window_radius 15px). Links use the Yaru dark link colour #ff7e43 (5.0:1 on the tooltip over a white page). --- */
+/* --- Tooltips: tooltip, padding 6px 10px, radius 9px, border 1px $tooltip_border_color, widgets/_tooltip.scss:1-17
+   (colours in the variables above). Links use accent_color of the dark variant (#ff9a6a, 6.0:1 on the tooltip over a white page). --- */
 div.ui-tooltip.mytooltip {
 	color: var(--tooltipfontcolor) !important;	/* eldy's .ui-widget-content forces --colortext */
-	border: 1px solid rgba(255, 255, 255, 0.1) !important;
-	border-radius: 15px;
+	border: 1px solid rgb(255 255 255 / 10%) !important;
+	border-radius: 9px;
+	padding: 6px 10px;
 	box-shadow: none;
 }
 div.ui-tooltip.mytooltip a, div.ui-tooltip.mytooltip a:visited {
-	color: #ff7e43;
-}
-
-/* --- Info boxes (home dashboard): Yaru frame border, 1px $borders_color, _common.scss:3250-3252, drawn as a ring
-   instead of eldy's drop shadow (no change of size) --- */
-.info-box {
-	box-shadow: 0 0 0 1px var(--dolibuntu-borders);
+	color: #ff9a6a;
 }

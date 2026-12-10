@@ -2,7 +2,7 @@
 
 [Français](LISEZMOI.md)
 
-A Dolibarr theme in the style of the Yaru GNOME theme, light and dark, shipped as a module.
+A Dolibarr theme in the style of GNOME applications (libadwaita) with Ubuntu's orange accent, light and dark, shipped as a module.
 
 ## Quick start
 

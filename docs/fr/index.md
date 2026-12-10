@@ -2,7 +2,7 @@
 
 [English](../index.md) · [Environnement de développement](development.md)
 
-Dolibuntu est un thème Dolibarr dans le style du thème GNOME Yaru : barre du haut gris clair, menu latéral clair, contenu blanc, accent orange, et une variante sombre. C'est une surcouche du thème par défaut de Dolibarr, eldy : chaque page garde la disposition d'eldy, et Dolibuntu change les couleurs, les formes et la police.
+Dolibuntu est un thème Dolibarr dans le style des applications GNOME (libadwaita) avec l'accent orange d'Ubuntu : barre du haut blanche, menu latéral gris, contenu sur des cartes blanches arrondies, onglets et entrées de menu plats, boutons et champs arrondis, et une variante sombre. C'est une surcouche du thème par défaut de Dolibarr, eldy : chaque page garde la disposition d'eldy, et Dolibuntu change les couleurs, les formes, les tailles et la police.
 
 ## Prérequis
 
@@ -29,7 +29,8 @@ Dolibuntu a une variante sombre, réglée pour tout le monde dans **Accueil > Co
 
 ## Couleurs et police
 
-- Les couleurs personnalisées sur la page **Thème et couleurs** (menu du haut, menu de gauche, lignes de titre, lignes, texte, liens, boutons d'action), pour tout le monde ou comme valeurs personnelles d'un utilisateur, l'emportent sur celles de Dolibuntu. Sans personnalisation, les champs de couleur de cette page affichent les couleurs de Dolibuntu.
+- Les boutons suivent les applications GNOME : les boutons d'une fiche (Modifier, Cloner…) sont gris, les boutons de suppression sont teintés de rouge, et seul le bouton qui envoie un formulaire (Enregistrer, Créer…) est orange.
+- Les couleurs personnalisées sur la page **Thème et couleurs** (menu du haut, menu de gauche, lignes de titre, lignes, texte, liens, boutons d'action), pour tout le monde ou comme valeurs personnelles d'un utilisateur, l'emportent sur celles de Dolibuntu. Quand la couleur des boutons d'action est personnalisée, les boutons d'une fiche prennent cette couleur, comme avec eldy. Sans personnalisation, les champs de couleur de cette page affichent les couleurs de Dolibuntu.
 - La police est Ubuntu Sans quand elle est installée sur l'ordinateur de l'utilisateur ; sinon, les polices habituelles de Dolibarr sont utilisées. Dolibuntu ne fournit aucun fichier de police. Une police définie par l'administrateur dans le réglage `THEME_FONT_FAMILY` de Dolibarr l'emporte.
 
 ## Désactiver le module

@@ -31,7 +31,7 @@ class modDolibuntu extends DolibarrModules
 		$this->family = 'interface';
 		$this->module_position = '50';
 		$this->name = preg_replace('/^mod/i', '', get_class($this));
-		$this->description = "Dolibarr theme inspired by the Yaru GNOME theme";
+		$this->description = "Dolibarr theme in the style of GNOME applications";
 		$this->version = '0.1';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'fa-palette';

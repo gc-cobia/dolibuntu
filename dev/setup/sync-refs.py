@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize local development references (Dolibarr 25+, latest Yaru release)."""
+"""Synchronize local development references (Dolibarr 25+, latest Yaru and libadwaita releases)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ import urllib.request
 
 DOLIBARR_REPO = "Dolibarr/dolibarr"
 YARU_REPO = "ubuntu/yaru"
+# Miroir GitHub officiel, en lecture seule, de https://gitlab.gnome.org/GNOME/libadwaita
+LIBADWAITA_REPO = "GNOME/libadwaita"
 STABLE_TAG_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 # Version minimale de Dolibarr visée par Dolibuntu : la 25 est la première à résoudre theme_vars.inc.php dans les thèmes
 # fournis par un module (dol_getThemeFilePath(), PR Dolibarr #40130). Tant qu'aucune release stable de cette version
@@ -30,6 +32,8 @@ DOLIBARR_DEV_BRANCH = "develop"
 # Sont écartés les tags d'empaquetage Debian/Ubuntu (« 26.10.3ubuntu », « 25.10.3-0ubuntu1 »,
 # « 24.04.3+authd1_ubuntu24.04.1 ») et les anciens instantanés « rNN » (2018-2019).
 YARU_TAG_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
+# Les versions publiées de libadwaita sont les tags X.Y.Z (STABLE_TAG_RE) ; les tags « 1.10.alpha », « 1.10.beta.1 »,
+# « 1.9.rc » sont des préversions et sont écartés.
 DURATION_RE = re.compile(r"^(\d+)([dh]?)$")
 USER_AGENT = "dolibuntu-refs-sync/1.0"
 RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
@@ -345,86 +349,109 @@ def sync_dolibarr(
             shutil.rmtree(staging_dir, ignore_errors=True)
 
 
-def resolve_latest_yaru_version() -> str:
-    """Resolve the highest Yaru release tag (X.Y.Z or X.Y.Z.N, see YARU_TAG_RE)."""
+def resolve_latest_tag(repo: str, tag_re: re.Pattern[str]) -> str:
+    """Resolve the highest release tag of a GitHub repo among the tags matching tag_re (numeric groups only)."""
     # L'API renvoie les tags triés par nom décroissant : les versions les plus récentes sont sur la première page
-    tags = fetch_json(f"https://api.github.com/repos/{YARU_REPO}/tags?per_page=100")
-    candidates: list[tuple[tuple[int, int, int, int], str]] = []
+    tags = fetch_json(f"https://api.github.com/repos/{repo}/tags?per_page=100")
+    candidates: list[tuple[tuple[int, ...], str]] = []
     for tag_obj in tags:
         tag_name = str(tag_obj.get("name") or "")
-        match = YARU_TAG_RE.match(tag_name)
+        match = tag_re.match(tag_name)
         if not match:
             continue
-        version_tuple = (int(match.group(1)), int(match.group(2)), int(match.group(3)), int(match.group(4) or 0))
+        version_tuple = tuple(int(group or 0) for group in match.groups())
         candidates.append((version_tuple, tag_name))
 
     if not candidates:
-        raise RuntimeError(f"No X.Y.Z release tag found for {YARU_REPO}")
+        raise RuntimeError(f"No release tag found for {repo}")
     candidates.sort(key=lambda item: item[0], reverse=True)
     return candidates[0][1]
 
 
-def sync_yaru(
+def sync_tag_mirror(
     dev_dir: Path,
+    label: str,
+    repo: str,
+    tag_re: re.Pattern[str],
+    marker_rel: str,
+    required_files: tuple[str, ...],
     version_arg: str,
     force: bool,
     max_age: timedelta | None = None,
 ) -> None:
-    """Mirror a Yaru tag into dev/yaru/, with the same layout as the upstream repo (dev/yaru/gtk/src/...)."""
-    target_dir = dev_dir / "yaru"
-    # Fichier témoin d'une copie complète : les sources SCSS du thème GTK (palette de couleurs, variables)
-    marker = target_dir / "gtk" / "src"
+    """Mirror a tag of a GitHub repo into dev/<label>/, with the same layout as the upstream repo.
+
+    marker_rel is the directory that proves a complete copy; required_files must also exist after extraction.
+    """
+    target_dir = dev_dir / label
+    marker = target_dir / marker_rel
     meta = read_meta(target_dir)
     if max_age is not None and not force and (version_arg == "latest" or meta.get("version") == version_arg):
         age = freshness_age(meta, marker)
         if age is not None and age < max_age:
-            print(f"[yaru] Fresh ({meta.get('version', '?')}, age {format_age(age)}), skipping")
+            print(f"[{label}] Fresh ({meta.get('version', '?')}, age {format_age(age)}), skipping")
             return
 
-    tag = resolve_latest_yaru_version() if version_arg == "latest" else version_arg
+    tag = resolve_latest_tag(repo, tag_re) if version_arg == "latest" else version_arg
     if not force and meta.get("version") == tag and marker.is_dir():
         meta["checked_at_utc"] = utc_now()
         write_meta(target_dir, meta)
-        print(f"[yaru] Already up to date ({tag})")
+        print(f"[{label}] Already up to date ({tag})")
         return
 
-    tarball_url = f"https://codeload.github.com/{YARU_REPO}/tar.gz/refs/tags/{tag}"
-    print(f"[yaru] Downloading {tag} from {tarball_url}...")
-    tar_fd, tar_path_str = tempfile.mkstemp(prefix=".tmp-yaru-", suffix=".tar.gz", dir=dev_dir)
+    tarball_url = f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}"
+    print(f"[{label}] Downloading {tag} from {tarball_url}...")
+    tar_fd, tar_path_str = tempfile.mkstemp(prefix=f".tmp-{label}-", suffix=".tar.gz", dir=dev_dir)
     os.close(tar_fd)
     tar_path = Path(tar_path_str)
-    staging_dir = Path(tempfile.mkdtemp(prefix=".tmp-yaru-", dir=dev_dir))
+    staging_dir = Path(tempfile.mkdtemp(prefix=f".tmp-{label}-", dir=dev_dir))
 
     try:
         download_file(tarball_url, tar_path)
         count = safe_extract_tar(tar_path, staging_dir)
-        if not (staging_dir / "gtk" / "src").is_dir() or not (staging_dir / "meson.build").is_file():
-            raise RuntimeError(f"Extracted Yaru {tag} appears incomplete (missing gtk/src/ or meson.build)")
-        atomic_replace_dir(staging_dir, target_dir, dev_dir, "yaru")
+        missing = [rel for rel in (marker_rel, *required_files) if not (staging_dir / rel).exists()]
+        if missing:
+            raise RuntimeError(f"Extracted {label} {tag} appears incomplete (missing {', '.join(missing)})")
+        atomic_replace_dir(staging_dir, target_dir, dev_dir, label)
         now = utc_now()
         write_meta(
             target_dir,
             {
-                "repo": YARU_REPO,
+                "repo": repo,
                 "version": tag,
                 "tarball_url": tarball_url,
                 "synced_at_utc": now,
                 "checked_at_utc": now,
             },
         )
-        print(f"[yaru] Synced {tag} ({count} entries)")
+        print(f"[{label}] Synced {tag} ({count} entries)")
     finally:
         tar_path.unlink(missing_ok=True)
         if staging_dir.exists():
             shutil.rmtree(staging_dir, ignore_errors=True)
 
 
+def sync_yaru(dev_dir: Path, version_arg: str, force: bool, max_age: timedelta | None = None) -> None:
+    """Mirror a Yaru tag into dev/yaru/ (dev/yaru/gtk/src/...)."""
+    # Témoin d'une copie complète : les sources SCSS du thème GTK (palette de couleurs, variables)
+    sync_tag_mirror(dev_dir, "yaru", YARU_REPO, YARU_TAG_RE, "gtk/src", ("meson.build",), version_arg, force, max_age)
+
+
+def sync_libadwaita(dev_dir: Path, version_arg: str, force: bool, max_age: timedelta | None = None) -> None:
+    """Mirror a libadwaita tag into dev/libadwaita/ (dev/libadwaita/src/stylesheet/...)."""
+    # Témoin d'une copie complète : la feuille de style SCSS de libadwaita (couleurs, widgets)
+    sync_tag_mirror(
+        dev_dir, "libadwaita", LIBADWAITA_REPO, STABLE_TAG_RE, "src/stylesheet", ("meson.build",),
+        version_arg, force, max_age,
+    )
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--only",
-        default="dolibarr,yaru",
-        help="Comma-separated subset of targets to sync: dolibarr,yaru",
+        default="dolibarr,yaru,libadwaita",
+        help="Comma-separated subset of targets to sync: dolibarr,yaru,libadwaita",
     )
     parser.add_argument(
         "--dolibarr-version",
@@ -440,6 +467,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="Yaru tag to fetch (default: 'latest' X.Y.Z release tag, Debian/Ubuntu packaging tags excluded)",
     )
     parser.add_argument(
+        "--libadwaita-version",
+        default="latest",
+        help="libadwaita tag to fetch (default: 'latest' X.Y.Z release tag, alpha/beta/rc tags excluded)",
+    )
+    parser.add_argument(
         "--if-older-than",
         default=None,
         type=parse_max_age,
@@ -448,18 +480,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Re-download Dolibarr/Yaru even if local metadata already matches remote",
+        help="Re-download Dolibarr/Yaru/libadwaita even if local metadata already matches remote",
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv or sys.argv[1:])
-    valid_targets = {"dolibarr", "yaru"}
+    valid_targets = {"dolibarr", "yaru", "libadwaita"}
     selected = [item.strip().lower() for item in args.only.split(",") if item.strip()]
     unknown = [item for item in selected if item not in valid_targets]
     if unknown or not selected:
-        print(f"Invalid --only value: {args.only!r}. Choose from dolibarr, yaru.", file=sys.stderr)
+        print(f"Invalid --only value: {args.only!r}. Choose from dolibarr, yaru, libadwaita.", file=sys.stderr)
         return 2
 
     # Ce script est dans dev/setup/ ; les références sont téléchargées dans dev/
@@ -468,6 +500,8 @@ def main(argv: list[str] | None = None) -> int:
         sync_dolibarr(dev_dir, args.dolibarr_version, args.force, args.if_older_than)
     if "yaru" in selected:
         sync_yaru(dev_dir, args.yaru_version, args.force, args.if_older_than)
+    if "libadwaita" in selected:
+        sync_libadwaita(dev_dir, args.libadwaita_version, args.force, args.if_older_than)
     return 0
 
 

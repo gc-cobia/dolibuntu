@@ -1,10 +1,11 @@
 ---
 name: dolibuntu
 description: >-
-  Use this skill when developing Dolibuntu (a Dolibarr theme inspired by
-  Ubuntu's GNOME look, shipped as the Dolibarr module `dolibuntu`): checking
-  how Dolibarr loads a module theme and how its eldy/md themes are built,
-  looking up Yaru design tokens (palette, accent colours, light/dark),
+  Use this skill when developing Dolibuntu (a Dolibarr theme in the style of
+  GNOME applications (libadwaita) with Ubuntu's orange accent, shipped as the
+  Dolibarr module `dolibuntu`): checking how Dolibarr loads a module theme and
+  how its eldy/md themes are built, looking up libadwaita and Yaru design
+  tokens (colours, widget styles, accent colours, light/dark),
   bootstrapping and refreshing local references in dev/, running local code
   checks (php -l, PHPStan, PHPUnit unit tests, Biome for JS/CSS), running the
   module in the local test lab (dev/lab/: Dolibarr + Dolibuntu, no containers,
@@ -18,7 +19,8 @@ description: >-
 Local development references live under `dev/` at the repository root (gitignored and excluded from release zips by `dev/packager.sh`):
 
 - `dev/dolibarr/` — Dolibarr sources from GitHub: the latest stable release if it is 25 or later, otherwise the latest commit of the `develop` branch (until 25.0.0 is released; `.sync-meta.json` gives the commit). Including its themes `htdocs/theme/eldy/` and `htdocs/theme/md/` (also exposes official Dolibarr skills via `.agents/skills.json`).
-- `dev/yaru/` — Latest release tag of `ubuntu/yaru` (the Ubuntu GNOME theme), same layout as the upstream repository.
+- `dev/libadwaita/` — Latest `X.Y.Z` tag of `GNOME/libadwaita` (official GitHub mirror of gitlab.gnome.org), same layout as the upstream repository. The design source of the theme.
+- `dev/yaru/` — Latest release tag of `ubuntu/yaru` (the Ubuntu GNOME theme), same layout as the upstream repository. Source of the orange accent.
 
 [`references.md`](references.md) is the fact sheet built from these sources: how Dolibarr loads a module theme, anatomy of eldy/md, implementation options, Yaru design tokens, fonts, licences and trademark. Read it before working on the theme; check a fact in the sources when it matters, and fix the sheet when it is wrong or outdated.
 
@@ -30,17 +32,24 @@ Before relying on local references in a task (or after a fresh `git clone`), run
 python3 dev/setup/sync-refs.py --if-older-than 7d
 ```
 
-- When both references exist locally and are less than 7 days old, this check reads only local metadata (`.sync-meta.json`) and exits immediately with zero network calls.
-- When a reference (`dev/dolibarr/` or `dev/yaru/`) is missing or older than 7 days, it downloads it or checks for a newer release.
+- When all references exist locally and are less than 7 days old, this check reads only local metadata (`.sync-meta.json`) and exits immediately with zero network calls.
+- When a reference (`dev/dolibarr/`, `dev/libadwaita/` or `dev/yaru/`) is missing or older than 7 days, it downloads it or checks for a newer release.
 
 Manual / targeted options:
 - Check and update immediately regardless of age: `python3 dev/setup/sync-refs.py`
-- Sync only one target: `python3 dev/setup/sync-refs.py --only dolibarr` or `--only yaru`.
+- Sync only one target: `python3 dev/setup/sync-refs.py --only dolibarr`, `--only yaru` or `--only libadwaita`.
 - Pin a Dolibarr tag or branch: `python3 dev/setup/sync-refs.py --only dolibarr --dolibarr-version 25.0.1` (or `develop`). Line numbers in `references.md` refer to the copy named at its top: check them again after a new sync.
 - Pin a Yaru tag: `python3 dev/setup/sync-refs.py --only yaru --yaru-version 26.10.3`. Yaru publishes no GitHub releases: the script takes the highest purely numeric tag, which may belong to the Ubuntu series still in development.
+- Pin a libadwaita tag: `python3 dev/setup/sync-refs.py --only libadwaita --libadwaita-version 1.9.4`. Alpha, beta and rc tags are left out of `latest`.
 - Force re-download: add `--force`.
 
 Note: After bootstrapping `dev/dolibarr/` on a fresh clone, start a new conversation if you need `.agents/skills.json` to load the newly downloaded Dolibarr skills (`skill-doli-devmodule`, `skill-doli-dev`, `skill-doli-code-review`, `skill-doli-translation`, `skill-doli-test-*`).
+
+### Where to look in libadwaita
+
+- Semantic colours, light and dark (window, view, header bar, sidebar, card, popover, dialog, accent, destructive, success, warning, error): `dev/libadwaita/src/stylesheet/_colors.scss`; named palette (`@blue_3`, `@red_3`…): `_palette.scss`.
+- Radii (`$button_radius: 9px`, `$card_radius: 12px`, `$menu_radius`, `$popover_radius`…) and transitions: `dev/libadwaita/src/stylesheet/_common.scss`; the `focus-ring` mixin: `_drawing.scss`; `--disabled-opacity` and the other CSS variables: end of `_colors.scss`.
+- Widget styling: `dev/libadwaita/src/stylesheet/widgets/` (`_buttons.scss`, `_entries.scss`, `_header-bar.scss`, `_sidebars.scss`, `_lists.scss` (boxed lists), `_column-view.scss` (tables), `_notebook.scss`, `_view-switcher.scss`, `_popovers.scss`, `_tooltip.scss`, `_checks.scss`, `_switch.scss`…).
 
 ### Where to look in Yaru
 

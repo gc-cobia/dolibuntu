@@ -11,26 +11,33 @@ Depuis la racine du dépôt :
 ```bash
 dev/setup/fetch-php.sh              # PHP CLI statique dans dev/php/
 dev/setup/fetch-tools.sh            # PHPStan, PHPUnit, Biome, MariaDB et le navigateur headless dans dev/tools/ (SHA256 vérifié)
-python3 dev/setup/sync-refs.py      # références locales : Dolibarr 25 ou plus récent et dernière version de Yaru
+python3 dev/setup/sync-refs.py      # références locales : Dolibarr 25 ou plus récent, dernières versions de Yaru et libadwaita
 ```
 
 `fetch-tools.sh` installe des versions figées, chacune vérifiée par son SHA256 avant utilisation. Au plus une fois tous les 7 jours, il cherche aussi des versions plus récentes de ces outils et les liste. Il ne les installe pas : chaque version va avec son SHA256 dans le script, donc changer de version est une modification manuelle, décrite en tête de `dev/setup/fetch-tools.sh`. `--check-updates` lance la recherche tout de suite, `--no-update-check` la saute.
 
-`sync-refs.py` télécharge deux références dans `dev/`, toutes deux ignorées par git : les sources de Dolibarr dans `dev/dolibarr/`, lues par PHPStan et copiées dans le lab, et les sources de Yaru dans `dev/yaru/`.
+`sync-refs.py` télécharge trois références dans `dev/`, toutes ignorées par git : les sources de Dolibarr dans `dev/dolibarr/`, lues par PHPStan et copiées dans le lab, les sources de libadwaita dans `dev/libadwaita/` et les sources de Yaru dans `dev/yaru/`.
 
 Dolibuntu demande Dolibarr 25 ou plus récent : c'est la première version qui trouve le `theme_vars.inc.php` d'un thème fourni par un module. `sync-refs.py` prend la dernière version stable de Dolibarr quand elle est en 25 ou plus ; tant que la 25.0.0 n'est pas publiée, il prend à la place le dernier commit de la branche `develop`, et le signale. Après une nouvelle référence Dolibarr, réinstallez le lab avec `dev/lab/up.sh --reset`.
 
 ```bash
-python3 dev/setup/sync-refs.py --only yaru                 # une seule référence (dolibarr ou yaru)
+python3 dev/setup/sync-refs.py --only yaru                 # une seule référence (dolibarr, yaru ou libadwaita)
 python3 dev/setup/sync-refs.py --yaru-version 26.10.3      # un tag Yaru donné au lieu du dernier
+python3 dev/setup/sync-refs.py --libadwaita-version 1.9.4  # un tag libadwaita donné au lieu du dernier
 python3 dev/setup/sync-refs.py --dolibarr-version X.Y.Z    # un tag Dolibarr donné (ou une branche, ex. develop) au lieu du choix par défaut
 python3 dev/setup/sync-refs.py --if-older-than 7d          # saute les références synchronisées il y a moins de 7 jours
 python3 dev/setup/sync-refs.py --force                     # retélécharge même si tout est à jour
 ```
 
+### Référence libadwaita
+
+libadwaita est la bibliothèque qui donne leur apparence aux applications GNOME ; Dolibuntu suit son style. `dev/libadwaita/` (environ 13 Mo) a la même organisation que le dépôt d'origine : la feuille de style, avec ses couleurs et le style de ses composants, est dans `dev/libadwaita/src/stylesheet/`.
+
+`sync-refs.py` la télécharge depuis github.com/GNOME/libadwaita, le miroir officiel en lecture seule de gitlab.gnome.org/GNOME/libadwaita. Il prend le dernier tag `X.Y.Z` et écarte les tags alpha, beta et rc. Au moment de l'écriture, c'est la 1.10.0.
+
 ### Référence Yaru
 
-Yaru est le thème d'Ubuntu dont s'inspire l'apparence de Dolibuntu. `dev/yaru/` (environ 280 Mo) a la même organisation que le dépôt d'origine : les sources du thème GTK, avec sa palette de couleurs et ses variables, sont dans `dev/yaru/gtk/src/`.
+Yaru est le thème d'Ubuntu ; Dolibuntu lui prend sa couleur d'accent orange. `dev/yaru/` (environ 280 Mo) a la même organisation que le dépôt d'origine : les sources du thème GTK, avec sa palette de couleurs et ses variables, sont dans `dev/yaru/gtk/src/`.
 
 Yaru ne publie pas de releases GitHub, seulement des tags. `sync-refs.py` prend le dernier tag numérique de github.com/ubuntu/yaru (`X.Y.Z`, parfois `X.Y.Z.N`, où `X.Y` est la version d'Ubuntu visée) et écarte les tags d'empaquetage Debian/Ubuntu. Au moment de l'écriture, c'est 27.04.0, qui vise la version d'Ubuntu encore en développement. `--yaru-version 26.10.3` fixe la version de l'Ubuntu stable actuel.
 
